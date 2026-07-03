@@ -62,7 +62,7 @@ In the demo below, adjust the noise parameters (`MOTION_DISPERSION_X/Y/THETA`) y
 
 ## 4. The Key Detail: Tuning the Uncertainty Parameter and Particle Behavior
 
-The Gaussian-noise parameter of this motion model reflects the **uncertainty of the wheel odometry.** How you set it determines the spread radius of the particles right after a motion update — which in turn decides the **success or failure of the resampling step.**
+The Gaussian-noise parameter of this motion model reflects the **uncertainty of the wheel odometry.** How you set it determines the spread radius of the particles right after a motion update.
 
 ### 1) Tuned too small (Underestimation)
 
@@ -74,15 +74,7 @@ The Gaussian-noise parameter of this motion model reflects the **uncertainty of 
 - **Symptom** — the filter distrusts the odometry. On every motion update, particles spread excessively into places they never went.
 - **Problem** — with particles too scattered, a wide range shares the weight little by little at resampling. In segments where sensor matching can't decisively concentrate the weight, the particle centroid wobbles around, producing a **noisy output** that feeds unstable pose to the control stack.
 
-### 3) The Sweet Spot
-
-The ideal tuning spreads particles just enough to **barely enclose the 'maximum slip error range'** the car might experience. With an appropriate uncertainty parameter, particles contain the true answer while not scattering excessively. In this state, when the sensor recognizes an informative environment (a wall or a corner) and assigns weight, after resampling the particles cluster densely around the true position, giving a smooth trajectory that doesn't jump even at high speed.
-
-In the demo below, adjust the uncertainty parameter yourself and observe the two extremes — particles too clustered (risk of divergence) and too scattered (noisy output) — and the sweet spot in between.
-
-<iframe src="{{ site.baseurl }}/assets/img/posts/pf-motion-model/motion_model.html" title="Motion model — particle behavior vs. the uncertainty parameter" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
-
-Compensating for error through parameter tuning is essential, of course, but fundamentally, **the more accurate the wheel odometry itself, the better.** With accurate base odometry you can keep the uncertainty parameter small in the first place, which prevents unnecessary particle spread and maximizes both compute efficiency and localization stability.
+The point, in the end, is that **you must quantify your own odometry's uncertainty and carry it as this parameter.** The trouble is that the right value **varies with the driving environment (surface, corner characteristics) and with your own driving style and tuning.** So no single fixed value covers every situation, which makes choosing it tricky in itself. Fundamentally, the more accurate the base odometry, the smaller you can keep this uncertainty — which is an advantage.
 
 ## 5. Resampling: Cluster, Then Spread Again
 
