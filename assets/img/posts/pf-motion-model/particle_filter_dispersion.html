@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Particle Filter — motion model dispersion (X, Y, THETA)</title>
+<style>
+  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3550; --text:#e6edf3; --muted:#8b98a5; --accent:#4cc2ff;
+         --mean:#ffd43b; --particle:#6bd0ff; --ellipse:#ff7a90; --prev:#51cf66; --gt:#f1f3f5; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.4}
+  header{padding:16px 20px 8px;border-bottom:1px solid var(--line)}
+  header h1{margin:0 0 4px;font-size:18px;font-weight:600}
+  header p{margin:0;color:var(--muted);font-size:12px}
+  header code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
+  .wrap{padding:16px 20px 40px;max-width:1040px;margin:0 auto}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+  .controls .ctrl{flex:1;min-width:200px}
+  .ctrl{display:flex;flex-direction:column;gap:4px}
+  .ctrl label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .ctrl label code{color:var(--text);background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
+  .ctrl label b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .twocanvas{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap}
+  .canvascard{flex:1 1 0;min-width:0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .cardtitle{font-size:12px;color:var(--text);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+  .cardtitle span{color:var(--muted);font-weight:400}
+  canvas{width:100%;background:#0a0d12;border-radius:8px;display:block}
+  .stats{margin-top:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:16px;line-height:1.5}
+  .stats b{color:var(--text)}
+  .legend{margin-top:16px;color:var(--muted);font-size:11px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+  .legend .row{display:flex;align-items:center;gap:6px}
+  .sw{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle}
+  .swd{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle}
+  .note{margin-top:12px;font-size:11px;color:var(--muted);line-height:1.5}
+  .note code{background:var(--panel2);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Particle Filter — motion model dispersion</h1>
+  <p>The predict step of the real <code>particle_filter.py</code> <code>motion_model</code>.
+     <b>Left = previous belief</b>: a tight fixed cloud around the previous pose (green).
+     <b>Right = predicted belief (the prior)</b>: after the motion model adds dispersion noise, <code>previous ⊕ (X, Y, THETA)</code> — <b>never narrower than the input</b>.
+     (The <i>posterior</i> only appears after a measurement update, which this demo does not include.)</p>
+</header>
+<div class="wrap">
+  <div class="controls">
+    <div class="ctrl"><label><code>MOTION_DISPERSION_X</code><b id="vx">0.15</b></label><input type="range" id="sx" min="0" max="0.5" step="0.01" value="0.15"></div>
+    <div class="ctrl"><label><code>MOTION_DISPERSION_Y</code><b id="vy">0.15</b></label><input type="range" id="sy" min="0" max="0.5" step="0.01" value="0.15"></div>
+    <div class="ctrl"><label><code>MOTION_DISPERSION_THETA</code><b id="vth">0.25</b></label><input type="range" id="sth" min="0" max="0.6" step="0.01" value="0.25"></div>
+  </div>
+
+  <div class="twocanvas">
+    <div class="panel canvascard">
+      <div class="cardtitle">Previous belief <span>before motion</span></div>
+      <canvas id="cvInit"></canvas>
+    </div>
+    <div class="panel canvascard">
+      <div class="cardtitle">Predicted / prior <span>after motion model</span></div>
+      <canvas id="cvLive"></canvas>
+      <div class="stats" id="st"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="row"><span class="sw" style="border-color:var(--prev)"></span> Previous pose</div>
+    <div class="row"><span class="sw" style="border-color:var(--mean)"></span> Estimate (particle mean)</div>
+    <div class="row"><span class="sw" style="border-color:var(--gt)"></span> Current GT pose</div>
+    <div class="row"><span class="sw" style="border-color:var(--particle)"></span> Particle (arrow = heading)</div>
+    <div class="row"><span class="swd" style="border-color:var(--ellipse)"></span> 2σ position ellipse</div>
+    <div class="row"><span class="swd" style="border-color:var(--muted)"></span> Previous belief 2σ (min. spread, on right)</div>
+  </div>
+  <div class="note">Right = previous belief ⊕ dispersion — the predicted prior, never narrower than the left. Dispersion <code>X</code>/<code>Y</code> is added along the <b>map axes</b>; <code>THETA</code> only rotates the heading.</div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cvInit = $('cvInit'), cvLive = $('cvLive');
+const N = 250;
+const BASE_TH = Math.PI/2;                       // heading points up (world +y)
+const VIEW = 1.7;                                // metres from centre to vertical edge
+const PRIOR = { x:0.06, y:0.06, th:0.05 };       // fixed narrow prior spread (left)
+const PREV = { x:0,    y:-0.5, th:BASE_TH };            // previous pose (green) — prior centre
+const NEW  = { x:0,    y: 0.5, th:BASE_TH };            // current estimate (yellow) — posterior centre
+const GT   = { x:0.22, y: 0.6, th:BASE_TH - 0.12 };    // current ground-truth pose (white)
+
+// two fixed draw sets: U = prior shape, V = motion-noise shape (seeded -> stable)
+let seed = 7;
+function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed/0x7fffffff; }
+function randn(){ let u=0,v=0; while(u===0)u=rnd(); while(v===0)v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+let U = [], V = [];
+function genDraws(s){ seed = s; U = []; V = []; for(let i=0;i<N;i++){ U.push({ux:randn(),uy:randn(),uth:randn()}); V.push({vx:randn(),vy:randn(),vth:randn()}); } }
+genDraws(7);
+
+function setup(cv){
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = cv.clientWidth || 420, cssH = Math.round(cssW * 0.82);
+  cv.style.height = cssH + 'px';
+  cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssH*dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return { ctx, cssW, cssH };
+}
+function arrow(ctx, X, Y, th, len, color, lw){
+  const dx = Math.cos(th)*len, dy = -Math.sin(th)*len;   // canvas y is down
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 1.2;
+  ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X+dx, Y+dy); ctx.stroke();
+  const a = Math.atan2(dy, dx), h = Math.min(5.5, len*0.42);
+  ctx.beginPath(); ctx.moveTo(X+dx, Y+dy);
+  ctx.lineTo(X+dx - h*Math.cos(a-0.42), Y+dy - h*Math.sin(a-0.42));
+  ctx.lineTo(X+dx - h*Math.cos(a+0.42), Y+dy - h*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+}
+// bold reference-pose arrow with a dark halo so it stands out over the particle cloud
+function refArrow(ctx, X, Y, th, len, color){
+  const dx = Math.cos(th)*len, dy = -Math.sin(th)*len, a = Math.atan2(dy, dx);
+  function shape(col, lw, hh){
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=lw; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+dx,Y+dy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X+dx,Y+dy);
+    ctx.lineTo(X+dx-hh*Math.cos(a-0.5), Y+dy-hh*Math.sin(a-0.5));
+    ctx.lineTo(X+dx-hh*Math.cos(a+0.5), Y+dy-hh*Math.sin(a+0.5));
+    ctx.closePath(); ctx.fill();
+  }
+  shape('rgba(10,13,18,0.92)', 7, 12);   // dark halo
+  shape(color, 3.4, 8.5);                // bright arrow on top
+  ctx.fillStyle='rgba(10,13,18,0.92)'; ctx.beginPath(); ctx.arc(X,Y,5.5,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(X,Y,3.6,0,2*Math.PI); ctx.fill();
+}
+// 2σ ellipse from a set of canvas-space points
+function ellipseFromPts(ctx, pts, color, faint){
+  const n = pts.length; if(n < 3) return;
+  let mx=0,my=0; for(const p of pts){ mx+=p.X; my+=p.Y; } mx/=n; my/=n;
+  let cxx=0,cyy=0,cxy=0;
+  for(const p of pts){ const ex=p.X-mx, ey=p.Y-my; cxx+=ex*ex; cyy+=ey*ey; cxy+=ex*ey; }
+  cxx/=n; cyy/=n; cxy/=n;
+  const tr=cxx+cyy, det=cxx*cyy-cxy*cxy, disc=Math.sqrt(Math.max(0, tr*tr/4-det));
+  const l1=tr/2+disc, l2=tr/2-disc;
+  const ang = Math.abs(cxy) < 1e-9 ? (cxx>=cyy?0:Math.PI/2) : Math.atan2(l1-cxx, cxy);
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = faint?1.2:1.6; ctx.globalAlpha = faint?0.6:1; ctx.setLineDash([5,3]);
+  ctx.beginPath(); ctx.ellipse(mx, my, 2*Math.sqrt(Math.max(l1,0)), 2*Math.sqrt(Math.max(l2,0)), ang, 0, 2*Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function worldAxes(ctx, cssH, color){
+  const ox = 38, oy = cssH - 32, L = 24;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.3; ctx.font = '11px sans-serif';
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox+L, oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox+L, oy); ctx.lineTo(ox+L-4, oy-3); ctx.lineTo(ox+L-4, oy+3); ctx.closePath(); ctx.fill();
+  ctx.fillText('x', ox+L+3, oy+4);
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy-L); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox, oy-L); ctx.lineTo(ox-3, oy-L+4); ctx.lineTo(ox+3, oy-L+4); ctx.closePath(); ctx.fill();
+  ctx.fillText('y', ox-4, oy-L-3);
+}
+function css(v, fb){ return getComputedStyle(document.body).getPropertyValue(v).trim() || fb; }
+
+// isRight=false: previous belief around PREV.  isRight=true: predicted prior = previous ⊕ dispersion around NEW.
+function drawScene(cv, isRight){
+  const { ctx, cssW, cssH } = setup(cv);
+  const cx = cssW/2, cy = cssH/2, scale = cssH/(2*VIEW);
+  const W2C = (wx,wy) => ({ X: cx + wx*scale, Y: cy - wy*scale });
+  ctx.clearRect(0,0,cssW,cssH);
+  worldAxes(ctx, cssH, css('--muted', '#8b98a5'));
+
+  const pC = css('--particle','#6bd0ff'), eC = css('--ellipse','#ff7a90'), mC = css('--mean','#ffd43b'),
+        prevC = css('--prev','#51cf66'), gtC = css('--gt','#f1f3f5');
+
+  const center = isRight ? NEW : PREV;
+  const dX = isRight ? +$('sx').value : 0, dY = isRight ? +$('sy').value : 0, dTh = isRight ? +$('sth').value : 0;
+
+  // on the right: faint prior-floor ellipse (the minimum spread the posterior can't go below)
+  if(isRight){
+    const priorPts = U.map(u => W2C(NEW.x + u.ux*PRIOR.x, NEW.y + u.uy*PRIOR.y));
+    ellipseFromPts(ctx, priorPts, css('--muted','#8b98a5'), true);
+  }
+
+  // particle cloud: pose = centre + prior draw*PRIOR + dispersion draw*(dX,dY,dTh)
+  const finals = [];
+  ctx.globalAlpha = 0.55;
+  for(let i=0;i<N;i++){
+    const wx = center.x + U[i].ux*PRIOR.x + V[i].vx*dX;
+    const wy = center.y + U[i].uy*PRIOR.y + V[i].vy*dY;
+    const th = center.th + U[i].uth*PRIOR.th + V[i].vth*dTh;
+    const c = W2C(wx, wy); arrow(ctx, c.X, c.Y, th, 13, pC, 1.1); finals.push(c);
+  }
+  ctx.globalAlpha = 1;
+  ellipseFromPts(ctx, finals, eC, false);
+
+  // reference pose arrows. green (previous) on both; estimate + GT only on the posterior.
+  const pv = W2C(PREV.x, PREV.y);
+  refArrow(ctx, pv.X, pv.Y, PREV.th, 32, prevC);
+  if(isRight){
+    const me = W2C(NEW.x, NEW.y), g = W2C(GT.x, GT.y);
+    refArrow(ctx, me.X, me.Y, NEW.th, 38, mC);
+    refArrow(ctx, g.X,  g.Y,  GT.th,  32, gtC);   // GT last -> on top
+  }
+}
+function drawInit(){ drawScene(cvInit, false); }
+function drawLive(){
+  drawScene(cvLive, true);
+  const dX = +$('sx').value, dY = +$('sy').value, dTh = +$('sth').value;
+  const px = Math.hypot(PRIOR.x, dX), py = Math.hypot(PRIOR.y, dY), pth = Math.hypot(PRIOR.th, dTh);
+  $('st').innerHTML =
+    `Predicted (prior) spread (2σ): x <b>±${(2*px).toFixed(2)} m</b> · y <b>±${(2*py).toFixed(2)} m</b> · heading <b>±${(2*pth*180/Math.PI).toFixed(0)}°</b>` +
+    ` = previous ⊕ dispersion (≥ previous).`;
+}
+function drawAll(){ drawInit(); drawLive(); }
+
+[['sx','vx'],['sy','vy'],['sth','vth']].forEach(([id,lab])=>{
+  const el=$(id); const s=()=>{ $(lab).textContent = (+el.value).toFixed(2); };
+  el.addEventListener('input', ()=>{ s(); drawLive(); }); s();   // sliders only redraw the posterior (right)
+});
+window.addEventListener('resize', drawAll);
+drawAll();
+</script>
+</body>
+</html>

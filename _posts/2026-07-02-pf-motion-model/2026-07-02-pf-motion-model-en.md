@@ -1,5 +1,5 @@
 ---
-title: "Particle Filter Localization — Motion Model"
+title: "Particle Filter Localization — Motion Model and Resampling"
 authors: [hangyo-cho, jeongsang-ryu]
 date: 2026-07-02 12:00:00 +0900
 categories: [racing stack, state estimation]
@@ -13,13 +13,11 @@ math: true
 
 The first problem an autonomous car or robot must solve to drive on its own is knowing *"where am I on the map right now."* But real-world sensors have resolution limits and noise, and motors and drivetrains never move perfectly either, due to wear and control noise.
 
-This post looks at the **Particle Filter** — the algorithm we chose to handle this inherent uncertainty — and details the **Motion Model**, the first piece of the localization stack.
+This post looks at the **Particle Filter** — the algorithm we chose to handle this inherent uncertainty — and details the **Motion Model** and **Resampling**, the first pieces of the localization stack.
 
 ## 1. What Is a Particle Filter?
 
 ![Particles converging toward the true position](/assets/img/posts/pf-motion-model/pf-story.gif){: width="360" }
-
-![The idea of a particle filter](/assets/img/posts/pf-motion-model/pf-concept.png){: width="480" }
 
 In one sentence, a particle filter is an algorithm that **"scatters many virtual robots (particles) over the map, keeps only the particles most consistent with the real sensor data, and narrows down the position."** The key is representing the probability distribution **non-parametrically** — with a finite set of samples (particles) rather than a complex analytic formula.
 
@@ -31,41 +29,38 @@ A particle filter is built from a **Motion Model** that predicts the robot's mot
 
 One important property: a particle filter can find the answer even **starting with no idea of the initial position (Global Localization)**. Even if particles are spread uniformly across the whole map at first, they gradually cluster around the true position as the robot moves and gathers sensor data.
 
-## 2. Why We Chose a Particle Filter
+![The idea of a particle filter](/assets/img/posts/pf-motion-model/pf-concept.png){: width="480" }
 
-There are several alternatives for localization — the Extended Kalman Filter (EKF), deterministic ICP matching, and more. We still chose a particle filter because it **explicitly handles uncertainty while keeping several possibilities open at once.**
+This post covers the **Motion Model** and **Resampling** of these three steps. (The sensor model continues in the next post.)
 
-- **Multi-hypothesis** — it explicitly models position uncertainty and tracks several possibilities simultaneously.
-- **Robustness in ambiguous terrain** — even in a corridor with several identical-looking doors, it spreads particles (hypotheses) in front of each door to avoid misbehaving.
-- **Dynamic convergence** — as the robot moves and gains new sensor cues, the scattered particles converge strongly onto a single true position.
+## 2. Motion Model: To Move Particles, You Need 'Dynamic Information'
 
-| Criterion | EKF-SLAM | ICP matching | Particle Filter (our choice) |
-|:---|:---|:---|:---|
-| Initial-guess dependence | High | High (must be near the answer) | **Low** (Global Localization possible) |
-| Uncertainty handling | Limited to a single Gaussian | Limited (deterministic optimization) | **Non-parametric, multi-hypothesis** |
-| Output character | Relatively smooth | Smooth | Stochastic, scattered (slight jitter) |
-| Environment adaptability | Confined to linear settings | Needs a static grid map | **Very strong on ambiguous/complex structure** |
+Let's dig into the first step, the motion model. What it does is simple — figure out **how much the robot moved since the previous frame**, and move every particle by that much. Just because the particle filter is strong at global search doesn't make scattering thousands every frame with no hint wise; it's wasteful. So you must concentrate particles in the region the robot is likely in, using the **dynamic information** *"the robot moved roughly this much."*
 
-When you must push through an ambiguous driving environment with large sensor/actuator noise and sometimes little initial-position hint, the probabilistic particle filter is the strongest weapon.
+There are several ways to obtain this dynamic information.
 
-## 3. What Wheel Odometry Means in the Racing Stack
+- **Differentiate the previous pose** — divide the difference of recently estimated poses by time to get velocity. Needs no extra sensor, but the estimation's own noise and latency ride directly on the velocity.
+- **Use extra information (sensors)** — get velocity/angular velocity directly from separate sensors like an IMU or wheel encoders.
 
-Now let's dig into the first step, the motion model. Just because the particle filter is strong at global search doesn't mean we should randomly scatter thousands of particles every frame with no hint — that wastes compute.
+In our stack we obtain this simply via **wheel odometry through the VESC (motor controller).** From the motor rotation speed the VESC reports, we get the vehicle's forward speed, and combining it with the steering angle we get the angular velocity (yaw rate) — yielding the body-frame displacement (forward · rotation), *"the car moved roughly this much since the previous frame,"* in real time. This becomes the motion model's **control input**, moving every particle by that much, so the particle filter efficiently concentrates its hypotheses in the likely region instead of searching the wrong space.
 
-The reference point here is **wheel odometry, combining the wheel encoder and the IMU.** Because odometry gives, in real time, the control input *"the car moved roughly this much since the previous frame,"* the particle filter can efficiently concentrate its hypotheses (particles) near the region the robot is likely in, instead of searching the wrong space.
+## 3. Odometry Uncertainty and Process Noise
 
-## 4. Odometry Uncertainty and Process Noise
+A real race car does not trace its trajectory exactly as the odometry numbers say. In racing especially, odometry accuracy degrades badly for several reasons.
 
-A real race car does not trace its trajectory exactly as the odometry numbers say.
+- **Slippage** — inevitable between tire and road at high speed and in sharp turns.
+- **Wheel spin on a hard launch** — the wheels spin faster than the actual motion, so the encoder *overestimates* the traveled distance.
+- **Wheel lock on hard braking** — even if the wheels stop, the body slides on by inertia, so the encoder *underestimates* the traveled distance.
 
-- At high speed and in sharp turns, **slippage** between tire and road inevitably occurs.
-- With harsh acceleration/deceleration, slip accumulates error in the encoder values.
+So when implementing the motion model, you must **not** use the deterministic approach of simply adding the odometry displacement to the previous particle pose. When moving particles, you must sample **independent Gaussian noise** and add it explicitly.
 
-So when implementing the motion model, you must **not** use the deterministic approach of simply adding the odometry displacement to the previous particle pose. When applying the straight-line distance and the rotation angle, you must sample **independent Gaussian noise** for each and add it explicitly.
+This noise is the device that reflects, in the particle distribution, the uncertainty that *"to the extent the odometry can't be trusted, spread the particles over the range where the vehicle's true position could be."*
 
-This noise is the device that mathematically reflects the real physical fact that *"as time passes and the traveled distance grows, the vehicle's position uncertainty grows outward in all directions."*
+In the demo below, adjust the noise parameters (`MOTION_DISPERSION_X/Y/THETA`) yourself and see how particles spread from a single pose.
 
-## 5. The Key Detail: Tuning the Uncertainty Parameter and Particle Behavior
+<iframe src="{{ site.baseurl }}/assets/img/posts/pf-motion-model/particle_filter_dispersion.html" title="Motion dispersion — particle spread vs. MOTION_DISPERSION_X/Y/THETA" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
+
+## 4. The Key Detail: Tuning the Uncertainty Parameter and Particle Behavior
 
 The Gaussian-noise parameter of this motion model reflects the **uncertainty of the wheel odometry.** How you set it determines the spread radius of the particles right after a motion update — which in turn decides the **success or failure of the resampling step.**
 
@@ -89,11 +84,30 @@ In the demo below, adjust the uncertainty parameter yourself and observe the two
 
 Compensating for error through parameter tuning is essential, of course, but fundamentally, **the more accurate the wheel odometry itself, the better.** With accurate base odometry you can keep the uncertainty parameter small in the first place, which prevents unnecessary particle spread and maximizes both compute efficiency and localization stability.
 
+## 5. Resampling: Cluster, Then Spread Again
+
+The particles spread by the motion model receive **weights** in the sensor model (next post) by comparison with the real LiDAR observation. Resampling is the step that reflects these weights back into the actual particle count.
+
+The key is **weighted resampling** (sampling with replacement proportional to weight). Higher-weight particles are replicated several times into the next generation; lower-weight ones die out.
+
+```python
+# resample N with replacement, proportional to the weights (p=weights)
+proposal_indices = np.random.choice(self.particle_indices, self.MAX_PARTICLES, p=self.weights)
+proposal_distribution = self.particles[proposal_indices, :]
+```
+
+Here **the motion model and resampling interlock as a pair.** Because resampling draws with replacement, a high-weight particle survives as **several copies at the exact same coordinate.** Left like this, particle diversity vanishes (**sample impoverishment**) — but the very next step's **motion-model noise re-scatters these copies**, restoring diversity. That is, it repeats **"cluster near the answer by resampling → spread again by motion noise"** every frame, narrowing down the position. This is another reason we said the noise parameter must be tuned "just enough to barely enclose the answer" — too small and the copies freeze in a clump, too large and the hard-won particles scatter again.
+
+Two details of our code:
+
+- We resample **unconditionally every frame** (no adaptive resampling with an effective-sample-size threshold).
+- It's **multinomial resampling** based on `np.random.choice`, and the actual execution order is **resample → motion → sensor** (a slightly different arrangement from the conceptual three-step order).
+
 ## Wrap-up
 
-The particle filter's motion model is, in the end, **the process of admitting real-world uncertainty and cleverly spreading particles by as much as the odometry error.**
+The particle filter's motion model is, in the end, **the process of admitting real-world uncertainty and cleverly spreading particles by as much as the odometry error.** And when resampling gathers the particles back around the answer, motion noise re-scatters them — this cycle repeats every frame.
 
-How these odometry-based, appropriately-spread particles meet the real LiDAR scan to earn weights and finally converge — and the optimization techniques that resolve the compute bottleneck in that process — is continued in [Particle Filter — Measurement Model]({{ site.baseurl }}/posts/pf-measurement-model-en/).
+How these spread-and-gathered particles meet the real LiDAR scan to earn weights and finally converge — and the optimization techniques that resolve the compute bottleneck in that process — is continued in [Particle Filter — Measurement Model]({{ site.baseurl }}/posts/pf-measurement-model-en/).
 
 ## References
 
