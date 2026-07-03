@@ -42,7 +42,7 @@ There are several ways to obtain this dynamic information.
 - **Differentiate the previous pose** — divide the difference of recently estimated poses by time to get velocity. Needs no extra sensor, but the estimation's own noise and latency ride directly on the velocity.
 - **Use extra information (sensors)** — get velocity/angular velocity directly from separate sensors like an IMU or wheel encoders.
 
-In our stack we obtain this simply via **wheel odometry through the VESC (motor controller).** From the motor rotation speed the VESC reports, we get the vehicle's forward speed, and combining it with the steering angle we get the angular velocity (yaw rate) — yielding the body-frame displacement (forward · rotation), *"the car moved roughly this much since the previous frame,"* in real time. This becomes the motion model's **control input**, moving every particle by that much, so the particle filter efficiently concentrates its hypotheses in the likely region instead of searching the wrong space.
+Simply, you can obtain this via the **VESC (motor controller)'s wheel odometry.** From the motor rotation speed the VESC reports, we get the vehicle's forward speed, and combining it with the steering angle we get the angular velocity (yaw rate) — yielding the body-frame displacement (forward · rotation), *"the car moved roughly this much since the previous frame,"* in real time. This becomes the motion model's **control input**, moving every particle by that much, so the particle filter efficiently concentrates its hypotheses in the likely region instead of searching the wrong space.
 
 ## 3. Odometry Uncertainty and Process Noise
 
