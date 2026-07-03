@@ -17,13 +17,13 @@ math: true
 
 ### 1.1 직교좌표 $(x, y)$ 의 불편함
 
-![직교좌표계에서 곡선 트랙 위의 차량](/assets/img/posts/frenet-coordinate/image-1.png)
+![직교좌표계에서 곡선 트랙 위의 차량](/assets/img/posts/frenet-coordinate/image-1.png){: width="384" }
 
 보통 위치는 지도 위 $(x, y)$ 로 표현합니다. 그런데 트랙은 직선이 아니라 구불구불한 곡선입니다. 곡선 트랙에서 *"상대 차가 나보다 앞에 있나 뒤에 있나?"*, *"트랙 중앙에서 얼마나 왼쪽/오른쪽으로 벗어났나?"* 를 $(x, y)$ 로 따지려면 매 순간 곡선의 방향을 함께 고려해야 해서 매우 번거롭습니다.
 
 ### 1.2 Frenet 좌표 $(s, d)$ 의 아이디어
 
-![Frenet 좌표계의 종방향(s)·횡방향(d) 축](/assets/img/posts/frenet-coordinate/image-2.png)
+![Frenet 좌표계의 종방향(s)·횡방향(d) 축](/assets/img/posts/frenet-coordinate/image-2.png){: width="460" }
 
 Frenet 좌표계는 트랙의 기준선(centerline / racing line)을 새로운 "펴진 축"으로 삼습니다. 구불구불한 트랙을 가위로 잘라 쭉 편다고 상상하면 됩니다.
 

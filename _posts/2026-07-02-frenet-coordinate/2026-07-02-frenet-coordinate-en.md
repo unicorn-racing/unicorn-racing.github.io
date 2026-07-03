@@ -17,13 +17,13 @@ To reason about an opponent's position and motion in a race, we need a coordinat
 
 ### 1.1 The Inconvenience of Cartesian $(x, y)$
 
-![A vehicle on a curved track in Cartesian coordinates](/assets/img/posts/frenet-coordinate/image-1.png)
+![A vehicle on a curved track in Cartesian coordinates](/assets/img/posts/frenet-coordinate/image-1.png){: width="384" }
 
 We usually express position as $(x, y)$ on a map. But a track is a winding curve, not a straight line. On a curved track, answering *"is the opponent ahead of me or behind?"* or *"how far left/right of the track center am I?"* in $(x, y)$ forces you to keep accounting for the curve's direction at every instant — very cumbersome.
 
 ### 1.2 The Idea Behind Frenet $(s, d)$
 
-![The longitudinal (s) and lateral (d) axes of the Frenet frame](/assets/img/posts/frenet-coordinate/image-2.png)
+![The longitudinal (s) and lateral (d) axes of the Frenet frame](/assets/img/posts/frenet-coordinate/image-2.png){: width="460" }
 
 The Frenet frame takes the track's reference line (centerline / racing line) as a new "straightened axis." Imagine cutting the winding track and stretching it out into a straight ribbon.
 
