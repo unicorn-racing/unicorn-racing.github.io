@@ -29,24 +29,21 @@ There are many general-purpose techniques for clustering a pointset.
 
 - …
 
-But these methods share one common weakness: **real-time performance**.
+![general-purpose clustering separating the points into three clusters](/assets/img/posts/detection-clustering/clustering-methods.png){: width="526" height="354" }
 
-Hokuyo-class 2D LiDARs pour out scans at about **40Hz**. The general algorithms above assume the points are **scattered without any order (unordered)**, so they must weigh distance relationships between all points every time.
+The real problem is that these methods assume our data is harder than it actually is. The algorithms above treat the points as an **unordered scatter**, recomputing "who is close to whom" from scratch every time. On top of that, k-means and GMM need to know the number of objects ($k$) up front — but we have no idea how many obstacles are on the track.
 
-> The problem is less about "accuracy" and more that "**we aren't using the information we already have**."
-{: .prompt-tip }
+Yet a 2D LiDAR scan is **not an unordered set**. It is a sequence sorted by angle (`ranges[0]`, `ranges[1]`, …), and points that are neighbors in the array are also likely to be neighbors in space. In other words, the "which point sits next to which" information is something the **sensor already hands us, pre-sorted, for free**.
 
-## The Special Property of a Rotating LiDAR
+So the problem is neither "accuracy" nor "speed" — it is that **we aren't using information we already have (the ordering of the points)**. Just by exploiting this order, with no all-pairs distance computation and no $k$, we can separate objects in **a single pass over the scan**.
 
-The key insight is this.
+## Exploiting the Order: Breakpoint
 
-> **A rotating LiDAR's data is already sorted by angle.**
+Because the laser rotates in one direction and measures distances sequentially, the points arrive in order of increasing scan angle $\phi$. And points reflected from a single object fall into a **contiguous angular interval**.
 
-Because the laser rotates in one direction and measures distances sequentially, the points naturally arrive lined up in order of increasing scan angle $\phi$. We get this **ordering for free**.
+So instead of searching all points, we only need to check the **distance between the previous point and the current point**. The moment that distance exceeds a threshold is the boundary between objects — a **breakpoint**.
 
-Points reflected from a single object are also gathered in a **contiguous angular interval**. So instead of searching all points, we only need to check the **distance between the previous point and the current point**. The moment that distance exceeds a threshold is the boundary between objects — a **breakpoint**.
-
-Thanks to this, clustering finishes with just **a single pass over the points ($O(n)$)**, comfortably handling a 40Hz stream. The representative algorithms are the **Breakpoint Detector** and, adapting the threshold with range, the **Adaptive Breakpoint Detector (ABD)**. On top of that, we'll also look at the **Dual-Stage Adaptive Breakpoint Detector**, which handles the over-segmentation caused by real-world outliers.
+Clustering then finishes with just **a single pass over the points ($O(n)$)**. Both approaches handle 40Hz comfortably, but this one does the same job far more cheaply — with no all-pairs distances. The representative algorithms are the **Breakpoint Detector** and, adapting the threshold with range, the **Adaptive Breakpoint Detector (ABD)**. On top of that, we'll also look at the **Dual-Stage Adaptive Breakpoint Detector**, which handles the over-segmentation caused by real-world outliers.
 
 ## 1. Breakpoint Detector
 
