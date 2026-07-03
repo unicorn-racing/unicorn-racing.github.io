@@ -82,6 +82,10 @@ $$
 
 The meaning is simple: the **closer a particle's expected scan is to the real observation**, the **exponentially larger** the weight it receives.
 
+In the demo below, see how the Gaussian score is assigned from the error between the expected distance and the real observation, and how the scores of multiple rays multiply into a single particle's final weight.
+
+<iframe src="{{ site.baseurl }}/assets/img/posts/pf-measurement-model/sensor_model_score.html" title="Sensor model — measurement likelihood score demo" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
+
 ## 5. Resampling & Final Pose
 
 Once weights are computed, perform **resampling** — keep high-scoring particles and discard low ones. Typically you sample uniformly at $1/M$ intervals over the cumulative-weight distribution. This way high-weight particles are naturally selected multiple times and replicated, while near-zero particles are culled.

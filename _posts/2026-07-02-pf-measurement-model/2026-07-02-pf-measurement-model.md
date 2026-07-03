@@ -82,6 +82,10 @@ $$
 
 의미는 단순합니다. 파티클 위치에서 **예상되는 스캔이 실제 관측과 가까울수록**, 그 파티클은 **기하급수적으로 더 큰 가중치**를 받습니다.
 
+아래 데모에서 예상 거리와 실제 관측의 차이(오차)에 따라 가우시안 점수가 어떻게 매겨지는지, 그리고 여러 레이의 점수가 곱해져 하나의 파티클 최종 가중치가 되는 과정을 직접 확인해보세요.
+
+<iframe src="{{ site.baseurl }}/assets/img/posts/pf-measurement-model/sensor_model_score.html" title="Sensor model — measurement likelihood score 데모" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
+
 ## 5. 리샘플링과 최종 위치 결정 (Resampling & Final Pose)
 
 가중치 계산이 끝나면, 점수가 높은 파티클을 살리고 낮은 파티클을 버리는 **리샘플링**을 수행합니다. 보통 누적 가중치 분포 위에서 $1/M$ 간격으로 균등하게 샘플링합니다. 이렇게 하면 가중치가 큰 파티클은 자연스럽게 여러 번 선택되어 복제되고, 0에 가까운 파티클은 도태됩니다.
