@@ -1,0 +1,100 @@
+<title>Naive Global Nearest — viewport</title>
+<style>
+  :root{
+    --bg:#0d1117; --surface:#161c24; --line:#2a3542; --muted:#8a97a7;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0}
+  .wrap{
+    background:var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    padding:clamp(14px,4vw,40px);
+  }
+  .viewport{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px;position:relative;overflow:hidden;
+    width:100%;max-width:700px;
+  }
+  canvas{display:block;width:100%;height:auto;max-width:100%;touch-action:none;border-radius:8px;cursor:grab}
+  canvas.grabbing{cursor:grabbing}
+  .hint{
+    position:absolute;left:20px;bottom:16px;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    background:rgba(13,17,23,.72);border:1px solid var(--line);
+    padding:5px 9px;border-radius:6px;pointer-events:none;
+  }
+</style>
+
+<div class="wrap">
+  <div class="viewport">
+    <canvas id="cv" width="680" height="560" aria-label="Naive global nearest projection diagram"></canvas>
+    <div class="hint">drag ●</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  const W=680,H=560, DPR=Math.min(window.devicePixelRatio||1,2);
+  cv.width=W*DPR; cv.height=H*DPR; cv.style.aspectRatio=W+'/'+H; ctx.scale(DPR,DPR);
+  const MONO='11px ui-monospace,Menlo,monospace';
+
+  const TOP=180,BOT=500, xL=250,xR=360, cxArc=(xL+xR)/2, rArc=(xR-xL)/2, WALL=335, OUT_L=150,OUT_R=385;
+
+  const pts=[]; let acc=0;
+  const push=(x,y,lane)=>{ if(pts.length) acc+=Math.hypot(x-pts[pts.length-1].x,y-pts[pts.length-1].y); pts.push({x,y,s:acc,lane}); };
+  for(let y=BOT;y>=TOP;y-=4) push(xL,y,'left');
+  for(let t=Math.PI;t>=0;t-=0.05) push(cxArc+rArc*Math.cos(t),TOP-rArc*Math.sin(t),'top');
+  for(let y=TOP;y<=BOT;y+=4) push(xR,y,'right');
+  const N=pts.length;
+
+  const car={x:325,y:300};
+
+  function nearest(){ let bi=-1,bd=Infinity; for(let i=0;i<N;i++){const dx=car.x-pts[i].x,dy=car.y-pts[i].y,dd=dx*dx+dy*dy; if(dd<bd){bd=dd;bi=i;}} return {idx:bi,dist:Math.sqrt(bd)}; }
+  function carLane(){ if(car.y<TOP||car.y>BOT) return 'top'; return car.x<WALL?'left':'right'; }
+
+  function line(x1,y1,x2,y2,col,w,dash){ ctx.beginPath();ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke();ctx.setLineDash([]); }
+  function dot(x,y,r,col){ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=col;ctx.fill(); }
+
+  function drawTrack(){
+    ctx.fillStyle='rgba(122,140,160,0.10)'; ctx.fillRect(OUT_L,TOP,WALL-OUT_L,BOT-TOP);
+    ctx.fillStyle='rgba(122,140,160,0.20)'; ctx.fillRect(WALL,TOP,OUT_R-WALL,BOT-TOP);
+    line(OUT_L,TOP,OUT_L,BOT,'#3a4757',2); line(OUT_R,TOP,OUT_R,BOT,'#3a4757',2);
+    ctx.beginPath();ctx.arc((OUT_L+OUT_R)/2,TOP,(OUT_R-OUT_L)/2,Math.PI,0,false);ctx.strokeStyle='#3a4757';ctx.lineWidth=2;ctx.stroke();
+    ctx.font=MONO;ctx.fillStyle='#8a97a7';ctx.textAlign='center';
+    ctx.fillText('wide lane',(OUT_L+WALL)/2,BOT+18); ctx.fillText('narrow',(WALL+OUT_R)/2,BOT+18);
+    ctx.lineCap='round'; line(WALL,BOT,WALL,TOP+8,'#e6ecf3',5); ctx.lineCap='butt';
+    ctx.fillStyle='#cfd8e2';ctx.textAlign='left';ctx.fillText('thin wall',WALL+10,TOP+34);
+  }
+  function drawPath(){
+    ctx.strokeStyle='#f4b64a';ctx.lineWidth=2.5;ctx.beginPath();
+    for(let i=0;i<N;i++){ i?ctx.lineTo(pts[i].x,pts[i].y):ctx.moveTo(pts[i].x,pts[i].y);} ctx.stroke();
+    for(let i=0;i<N;i+=2) dot(pts[i].x,pts[i].y,1.5,'rgba(244,182,74,.85)');
+    ctx.fillStyle='#7a8698';ctx.font='10px ui-monospace,Menlo,monospace';ctx.textAlign='center';
+    for(let sT=90;sT<pts[N-1].s;sT+=90){ let j=0;while(j<N&&pts[j].s<sT)j++; if(j<1||j>=N)continue; const p=pts[j],q=pts[j-1],ang=Math.atan2(p.y-q.y,p.x-q.x),nx=-Math.sin(ang),ny=Math.cos(ang); line(p.x-nx*4,p.y-ny*4,p.x+nx*4,p.y+ny*4,'#55647a',1.5); ctx.fillText(Math.round(sT),p.x+nx*14,p.y+ny*14+3);}
+  }
+  function drawCar(){ dot(car.x,car.y,8,'#fff'); ctx.beginPath();ctx.arc(car.x,car.y,8,0,7);ctx.lineWidth=2;ctx.strokeStyle='#0d1117';ctx.stroke(); ctx.beginPath();ctx.arc(car.x,car.y,12,0,7);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.stroke(); }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H); ctx.fillStyle='#10161d'; ctx.fillRect(0,0,W,H);
+    drawTrack(); drawPath();
+    const nr=nearest(), p=pts[nr.idx];
+    ctx.beginPath();ctx.arc(car.x,car.y,nr.dist,0,7);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
+    const wrong=p.lane!==carLane()&&carLane()!=='top';
+    const col=wrong?'#ff5b52':'#37d18f';
+    line(car.x,car.y,p.x,p.y,col,2.5,wrong?[6,4]:[]); dot(p.x,p.y,5,col);
+    drawCar();
+  }
+
+  function toLocal(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height)}; }
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let dragging=false;
+  cv.addEventListener('pointerdown',e=>{ dragging=true;cv.classList.add('grabbing');cv.setPointerCapture(e.pointerId); const p=toLocal(e); if(Math.hypot(p.x-car.x,p.y-car.y)>=22){car.x=clamp(p.x,20,W-20);car.y=clamp(p.y,20,H-20);} draw(); });
+  cv.addEventListener('pointermove',e=>{ if(!dragging)return; const p=toLocal(e); car.x=clamp(p.x,20,W-20);car.y=clamp(p.y,20,H-20); draw(); });
+  const endDrag=()=>{ dragging=false;cv.classList.remove('grabbing'); };
+  cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
+
+  draw();
+})();
+</script>
