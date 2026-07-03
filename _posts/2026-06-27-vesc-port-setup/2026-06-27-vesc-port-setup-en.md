@@ -14,17 +14,7 @@ After connecting the VESC to the vehicle, this guide walks through finding and a
 
 ## 1. Find the VESC Port
 
-### Option 1. Fix the port to /dev/VESC with a udev rule (and auto permission)
-
-Registering a udev rule so the VESC is always recognized as `/dev/VESC` means you no longer have to look up the port name every time, even if it changes.
-
-```bash
-echo 'SUBSYSTEM=="tty", ATTRS{manufacturer}=="STMicroelectronics", SYMLINK+="VESC", MODE="0666"' | sudo tee /etc/udev/rules.d/99-vesc.rules
-sudo udevadm control --reload-rules
-sudo udevadm trigger
-```
-
-### Option 2. Find the port manually
+### Option 1. Find the port manually
 
 ```bash
 ls /dev/
@@ -33,6 +23,16 @@ ls /dev/
 ![/dev listing](/assets/img/posts/vesc-port-setup/image-1.png)
 
 The VESC is one of the `ttyACMx` devices. If you have multiple USB devices connected, they are named in order such as `ttyACM0`, `ttyACM1`.
+
+### Option 2. Fix the port to /dev/VESC with a udev rule (and auto permission)
+
+Registering a udev rule so the VESC is always recognized as `/dev/VESC` means you no longer have to look up the port name every time, even if it changes. This is especially handy when several USB devices are connected together, since the port names won't get mixed up.
+
+```bash
+echo 'SUBSYSTEM=="tty", ATTRS{manufacturer}=="STMicroelectronics", SYMLINK+="VESC", MODE="0666"' | sudo tee /etc/udev/rules.d/99-vesc.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
 
 ## 2. Assign the VESC Port
 
@@ -44,7 +44,7 @@ vesc/**:
     port: "/dev/ttyACM0"
 ```
 
-> If you used the udev rule from Option 1, set `port: "/dev/VESC"`.
+> If you used the udev rule from Option 2, set `port: "/dev/VESC"`.
 {: .prompt-tip }
 
 ## 3. Verify the Connection

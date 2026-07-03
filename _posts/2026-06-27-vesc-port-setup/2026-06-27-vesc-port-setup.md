@@ -14,17 +14,7 @@ VESC를 차량에 연결한 뒤, 시리얼 포트를 찾아 지정하고 ROS 2�
 
 ## 1. VESC 포트 찾기
 
-### Option 1. udev 규칙으로 /dev/VESC 고정 + 권한 자동 부여
-
-VESC를 항상 `/dev/VESC`로 인식하도록 udev 규칙을 등록하면, 포트 이름이 바뀌어도 매번 찾을 필요가 없습니다.
-
-```bash
-echo 'SUBSYSTEM=="tty", ATTRS{manufacturer}=="STMicroelectronics", SYMLINK+="VESC", MODE="0666"' | sudo tee /etc/udev/rules.d/99-vesc.rules
-sudo udevadm control --reload-rules
-sudo udevadm trigger
-```
-
-### Option 2. 직접 포트 찾기
+### Option 1. 직접 포트 찾기
 
 ```bash
 ls /dev/
@@ -33,6 +23,16 @@ ls /dev/
 ![/dev 목록](/assets/img/posts/vesc-port-setup/image-1.png)
 
 VESC는 `ttyACMx` 중 하나입니다. USB 연결 장치가 여러 개이면 `ttyACM0`, `ttyACM1`과 같이 순서대로 이름이 붙습니다.
+
+### Option 2. udev 규칙으로 /dev/VESC 고정 + 권한 자동 부여
+
+VESC를 항상 `/dev/VESC`로 인식하도록 udev 규칙을 등록하면, 포트 이름이 바뀌어도 매번 찾을 필요가 없습니다. 특히 여러 개의 USB 장치를 함께 연결할 때도 포트 이름이 서로 꼬이지 않아 편리합니다.
+
+```bash
+echo 'SUBSYSTEM=="tty", ATTRS{manufacturer}=="STMicroelectronics", SYMLINK+="VESC", MODE="0666"' | sudo tee /etc/udev/rules.d/99-vesc.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
 
 ## 2. VESC 포트 지정하기
 
@@ -44,7 +44,7 @@ vesc/**:
     port: "/dev/ttyACM0"
 ```
 
-> Option 1의 udev 규칙을 사용했다면 `port: "/dev/VESC"`로 지정하면 됩니다.
+> Option 2의 udev 규칙을 사용했다면 `port: "/dev/VESC"`로 지정하면 됩니다.
 {: .prompt-tip }
 
 ## 3. 연결 확인하기
