@@ -96,7 +96,7 @@ rviz2
 
 <div class="lidar-img-row">
   <img src="/assets/img/posts/hokuyo-lidar-setup/image-6.png" alt="scan 토픽 추가">
-  <img src="/assets/img/posts/hokuyo-lidar-setup/image-7.png" alt="scan 토픽 추가">
+  <img src="/assets/img/posts/hokuyo-lidar-setup/image-7.png" alt="scan 토픽 추가" style="width:auto;max-height:260px;display:block;margin:0 auto;">
 </div>
 
 **Fixed Frame**과 토픽의 **QoS**를 설정합니다.

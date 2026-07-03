@@ -15,7 +15,7 @@ groups:
       - title: "UNICORN Racing Stack Build on RaceCar"
         url: "todo/"
       - title: "Hokuyo LiDAR Setup"
-        url: "todo/"
+        url: "/posts/hokuyo-lidar-setup/"
       - title: "VESC Setup"
         url: "todo/"
 

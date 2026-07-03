@@ -24,12 +24,12 @@
         {% assign en_post = same_lang_posts | where: "lang", "en" | first %}
         {% if ko_post %}
         <li data-lang="ko" data-lang-ref="{{ ko_post.lang_ref }}">
-          <a href="{{ ko_post.url | relative_url }}">{{ ko_post.title }}</a>
+          <a href="{{ ko_post.url | relative_url }}">{% if include.use_link_title %}{{ link.title }}{% else %}{{ ko_post.title }}{% endif %}</a>
         </li>
         {% endif %}
         {% if en_post %}
         <li data-lang="en" data-lang-ref="{{ en_post.lang_ref }}">
-          <a href="{{ en_post.url | relative_url }}">{{ en_post.title }}</a>
+          <a href="{{ en_post.url | relative_url }}">{% if include.use_link_title %}{{ link.title }}{% else %}{{ en_post.title }}{% endif %}</a>
         </li>
         {% endif %}
       {% else %}

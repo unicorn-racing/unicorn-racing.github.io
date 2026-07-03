@@ -96,7 +96,7 @@ Add the `scan` topic.
 
 <div class="lidar-img-row">
   <img src="/assets/img/posts/hokuyo-lidar-setup/image-6.png" alt="Add scan topic">
-  <img src="/assets/img/posts/hokuyo-lidar-setup/image-7.png" alt="Add scan topic">
+  <img src="/assets/img/posts/hokuyo-lidar-setup/image-7.png" alt="Add scan topic" style="width:auto;max-height:260px;display:block;margin:0 auto;">
 </div>
 
 Set the **Fixed Frame** and the topic **QoS**.

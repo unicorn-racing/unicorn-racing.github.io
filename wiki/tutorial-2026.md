@@ -13,10 +13,10 @@ permalink: /wiki/2026-tutorial/
   {% if group.subgroups %}
     {% for sg in group.subgroups %}
     <h4 class="wiki-subgroup-title">{{ sg.title }}</h4>
-    {% include wiki-list.html section=sg %}
+    {% include wiki-list.html section=sg use_link_title=true %}
     {% endfor %}
   {% else %}
-    {% include wiki-list.html section=group %}
+    {% include wiki-list.html section=group use_link_title=true %}
   {% endif %}
 {% endfor %}
 </div>
