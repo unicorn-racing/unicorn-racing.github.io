@@ -11,7 +11,7 @@ groups:
   - title: "Prerequisite"
     steps:
       - title: "UNICORN Racing Stack Build for Simulation and Remote Race Control"
-        url: "todo/"
+        url: "/posts/racing-stack-build-simulation-remote/"
       - title: "UNICORN Racing Stack Build on RaceCar"
         url: "todo/"
       - title: "Hokuyo LiDAR Setup"

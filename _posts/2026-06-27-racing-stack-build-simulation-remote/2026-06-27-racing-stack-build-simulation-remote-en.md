@@ -44,7 +44,10 @@ cd unicorn-racing-stack
 
 This single script creates the `unicorn` conda environment, registers the `unicorn` alias (in `~/.bashrc` and `~/.zshrc`), and installs all dependencies at once. The build takes about 2 minutes.
 
-<video controls autoplay loop muted width="100%">
+> During the run you may be prompted for a password. This happens as part of the setup for communication optimization — just enter your password and continue.
+{: .prompt-info }
+
+<video controls autoplay loop muted width="80%" style="display:block;margin:0 auto;">
   <source src="{{ site.baseurl }}/assets/img/posts/racing-stack-build-simulation-remote/build.mp4" type="video/mp4">
 </video>
 

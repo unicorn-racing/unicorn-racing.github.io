@@ -44,7 +44,10 @@ cd unicorn-racing-stack
 
 이 스크립트 하나로 `unicorn` conda 환경 생성, `unicorn` alias 등록(`~/.bashrc`, `~/.zshrc`), 의존성 설치까지 한 번에 처리됩니다. 빌드는 약 2분 정도 걸립니다.
 
-<video controls autoplay loop muted width="100%">
+> 실행 중 비밀번호를 요구할 수 있습니다. 이는 통신 최적화를 위한 세팅 과정에서 발생하는 것이니, 비밀번호를 입력하고 계속 진행하면 됩니다.
+{: .prompt-info }
+
+<video controls autoplay loop muted width="80%" style="display:block;margin:0 auto;">
   <source src="{{ site.baseurl }}/assets/img/posts/racing-stack-build-simulation-remote/build.mp4" type="video/mp4">
 </video>
 
