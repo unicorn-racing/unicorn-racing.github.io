@@ -19,7 +19,7 @@ So how do we implement this measurement model?
 
 ## 1. The Limit and Compute Bottleneck of Virtual-LiDAR Matching (Raycasting)
 
-The most intuitive sensor model is **raycasting** — from each particle's virtual pose, shoot virtual rays toward the occupancy grid map and compute distances.
+The most intuitive sensor model — and **the one our stack adopts as its main approach** — is **raycasting**: from each particle's virtual pose, shoot virtual rays toward the occupancy grid map and compute distances.
 
 The raycasting we commonly use must scan grid cells one by one with **Bresenham** or **DDA** to find the walls, so it is very heavy.
 
@@ -29,30 +29,21 @@ The raycasting we commonly use must scan grid cells one by one with **Bresenham*
 
 This is incomparably heavier than a motion-model update. On a single CPU thread, securing real-time performance (at least 20 Hz) is nearly impossible.
 
-### Why GPU Builds Are Emphasized on Jetson Orin
+### How to Run Heavy Raycasting in Real Time
 
-Fortunately, raycasting is **perfectly independent per particle and per ray** — an *embarrassingly parallel* structure. If you build with CUDA-based GPU acceleration on an embedded board with thousands of cores, like the NVIDIA Jetson Orin, you can process raycasting for thousands of particles simultaneously and dramatically raise the compute speed.
+Fortunately, raycasting is **perfectly independent per particle and per ray** — an *embarrassingly parallel* structure. So if you have a GPU, you can process raycasting for thousands of particles at once (e.g., a CUDA build on an NVIDIA **Jetson**) and greatly raise the compute speed.
 
-## 2. A Smart Alternative to Cut Computation: AMCL's Look-up Table (Likelihood Field)
+Of course, **a GPU is not mandatory.** You can run it on CPU alone, and if you have memory to spare, you can secure real-time performance on CPU too by looking up a **look-up table (LUT)** of precomputed results instead of scanning the grid every time. We look at various optimizations — including LUT-based ones — in the next section.
 
-What if your hardware is limited, or you must secure fast computation on CPU alone without a GPU? ROS's standard package **AMCL (Adaptive Monte Carlo Localization)** uses a completely different paradigm — the **Likelihood Field / Distance Transform** approach.
+### Aside: Scoring Without Raycasting (AMCL's Distance Transform)
 
-### The Core Idea: Don't Shoot Virtual Rays
+Raycasting is heavy because of *'traversing inside the map to find walls.'* ROS's standard package **AMCL (Adaptive Monte Carlo Localization)** also offers a **Likelihood Field** approach that removes this step entirely. When loading the map, it precomputes — via a **Distance Transform** — the distance from each cell to the nearest wall, and at runtime, instead of shooting virtual rays, it only projects the **end points** of the real scan onto the map and reads that distance in **$O(1)$**. It's fast on CPU alone without a GPU, but the precise distance-field table eats a lot of memory and it is relatively vulnerable to dynamic obstacles not in the map. We use **raycasting as our main** method, exploiting GPU parallelism, and just keep in mind that *"there's also a way to make a score without raycasting."*
 
-Raycasting is heavy because of *'traversing inside the map to find walls.'* So, conversely, what if we **precompute, for every cell of the map, the distance to the nearest wall**?
+In the demo below, see how a **likelihood field** — precomputed by a distance transform — is used to score by projecting only the real scan's end points, with no raycasting.
 
-- **Offline (precomputation)** — when loading the map, use a **Distance Transform** to bake a look-up table into memory holding, for each cell, the distance to the nearest wall.
-- **Online (real-time)** — on each sensor update, no need to shoot virtual rays; just **project** the **end points** of the real scan onto the map relative to each particle's pose.
-- **Weight matching** — read, in **$O(1)$**, how far the projected end-point cell is from a wall directly from the table, and compute the probability (weight).
+<iframe src="{{ site.baseurl }}/assets/img/posts/pf-measurement-model/amcl_likelihood_field.html" title="AMCL likelihood field — scoring without raycasting" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
 
-| Criterion | Raycasting (our approach) | Likelihood Field (AMCL) |
-|:---|:---|:---|
-| Real-time cost | Very high (grid search) | **Very low** (coordinate projection + lookup) |
-| Memory (RAM) | **Low** (only the base grid map) | Very high (precise distance-field table) |
-| Hardware fit | Best for GPU parallel acceleration | Real-time on CPU multicore alone |
-| Dynamic-obstacle robustness | Sees walls behind the map, fairly robust | Error grows when end points hit map-absent obstacles (opponents) |
-
-## 3. Various Raycasting Techniques and Their Trade-offs
+## 2. Various Raycasting Techniques and Their Trade-offs
 
 Virtual-LiDAR matching isn't only the Bresenham method of scanning cells one by one. Depending on hardware/memory constraints, various optimizations apply.
 
@@ -66,9 +57,9 @@ In the demo below, see how the various raycasting techniques find walls on a gri
 
 <iframe src="{{ site.baseurl }}/assets/img/posts/pf-measurement-model/raycasting.html" title="Raycasting techniques comparison demo" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
 
-## 4. Weight Computation
+## 3. Weight Computation
 
-Once you've built the virtual scan or read distances from the look-up table, it's time to compare with the real LiDAR scan and score. Plug the difference between each particle's virtual scan and the real scan into a **Gaussian** to get a probability.
+Once you've built each particle's virtual scan, it's time to compare with the real LiDAR scan and score. Plug the difference between each particle's virtual scan and the real scan into a **Gaussian** to get a probability.
 
 $$
 p(o_t \mid \bar{x}_t^i) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(o_t - r^i)^2}{2\sigma^2}}
@@ -86,7 +77,7 @@ In the demo below, see how the Gaussian score is assigned from the error between
 
 <iframe src="{{ site.baseurl }}/assets/img/posts/pf-measurement-model/sensor_model_score.html" title="Sensor model — measurement likelihood score demo" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
 
-## 5. Resampling & Final Pose
+## 4. Resampling & Final Pose
 
 Once weights are computed, perform **resampling** — keep high-scoring particles and discard low ones. Typically you sample uniformly at $1/M$ intervals over the cumulative-weight distribution. This way high-weight particles are naturally selected multiple times and replicated, while near-zero particles are culled.
 
@@ -96,13 +87,14 @@ After resampling, the surviving particles cluster densely around the real robot 
 
 The measurement model is, in the end, the core process of evaluating many hypotheses from LiDAR data (weighting), distilling only the good ones (resampling), and deriving the final answer.
 
-When designing a racing stack, you must go beyond just grabbing a famous algorithm and also account for **the hardware architecture and the limits of your compute budget.**
+We made **scoring by virtual LiDAR (raycasting)** our main approach. Raycasting is heavy but perfectly parallel, so with a GPU you accelerate it as-is, and without one you can push it on CPU with a LUT — it hardly cares about the hardware. In the end, choosing an algorithm goes beyond grabbing a famous method: you must weigh it together with the **hardware architecture and the limits of your compute budget.**
 
-- If a powerful embedded GPU is available → it's advantageous to push a **raycasting-based stack that maximizes parallelism.**
-- In a CPU-centric embedded setting → it's the smart choice to adopt the **distance-transform-based AMCL** that guarantees $O(1)$ computation, even at the cost of more memory.
+The particle filter is, as shown, **simple and intuitive in code**, which makes it easy to understand and work with. That said, under actual **high-speed driving** its pose estimate turned out somewhat unstable. So the next post introduces **Cartographer**-based pose estimation to make up for that.
 
 ## References
 
+- [mit-racecar/particle_filter](https://github.com/mit-racecar/particle_filter) — the base particle-filter implementation
+- [kctess5/range_libc](https://github.com/kctess5/range_libc) — raycasting (Bresenham · Ray Marching · CDDT · GLT) library
 - [https://www.youtube.com/watch?v=SRBdpoPl57Q](https://www.youtube.com/watch?v=SRBdpoPl57Q)
 
 <script>

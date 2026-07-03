@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMCL — likelihood field scoring (no raycast)</title>
+<style>
+  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3550; --text:#e6edf3; --muted:#8b98a5; --accent:#4cc2ff;
+         --real:#4cc2ff; --virtual:#ffb454; --good:#51cf66; --bad:#ff6b6b; --wall:#454f5e; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.4}
+  header{padding:16px 20px 8px;border-bottom:1px solid var(--line)}
+  header h1{margin:0 0 4px;font-size:18px;font-weight:600}
+  header p{margin:0;color:var(--muted);font-size:12px}
+  header code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
+  .formula{margin:8px 0 0;font-size:13px;font-variant-numeric:tabular-nums}
+  .formula .eq{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;display:inline-block;margin-right:8px}
+  .wrap{padding:16px 20px 40px;max-width:1040px;margin:0 auto}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+  .controls .ctrl{flex:1;min-width:170px}
+  .ctrl{display:flex;flex-direction:column;gap:4px}
+  .ctrl label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .ctrl label code{color:var(--text);background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
+  .ctrl label b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .btns{display:flex;gap:8px;align-items:flex-end}
+  button{padding:7px 12px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;transition:all .15s}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.on{border-color:var(--good);color:var(--good)}
+  .twocol{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .mapcard{flex:1.4 1 360px;min-width:320px}
+  .side{flex:1 1 240px;min-width:230px}
+  .cardtitle{font-size:12px;color:var(--text);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+  .cardtitle span{color:var(--muted);font-weight:400}
+  canvas{width:100%;background:#0a0d12;border-radius:8px;display:block;touch-action:none}
+  #cvMap{cursor:crosshair}
+  .gauge label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .gauge label code{color:var(--text);background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
+  .gauge label b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .bar{height:16px;background:var(--panel2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0;border-radius:8px;transition:width .08s linear}
+  .sub{margin-top:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sub b{color:var(--text)}
+  .cbar{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:11px;color:var(--muted)}
+  .cbar i{flex:1;height:10px;border-radius:5px;border:1px solid var(--line);background:linear-gradient(90deg,rgb(10,13,18),rgb(59,34,100),rgb(140,41,129),rgb(222,73,104),rgb(254,159,109),rgb(252,253,191))}
+  .legend{margin-top:14px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;gap:6px}
+  .legend .row{display:flex;align-items:center;gap:6px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+  .note{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.55}
+  .note code{background:var(--panel2);padding:1px 5px;border-radius:4px}
+  .stats{margin-top:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:16px}
+  .stats b{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <h1>AMCL — likelihood field scoring <span style="color:var(--muted);font-weight:400">(no raycast)</span></h1>
+  <p>Instead of casting a ray per particle, AMCL bakes a <b>distance field</b> once (distance from every cell to the nearest wall),
+     then scores a pose by <b>projecting the observed scan endpoints</b> and reading that field &mdash; an <code>O(1)</code> lookup per ray.</p>
+  <div class="formula">
+    <span class="eq">L(z<sub>k</sub>) = exp( &minus; d(endpoint<sub>k</sub>)<sup>2</sup> / 2&sigma;<sup>2</sup> )</span>
+    <span class="eq">W = &prod;<sub>k</sub> L(z<sub>k</sub>)</span>
+    <span style="color:var(--muted)">d = distance from the endpoint to the nearest wall</span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="controls">
+    <div class="ctrl"><label>Candidate heading <code>&theta;</code><b id="vth">0&deg;</b></label><input type="range" id="sth" min="-180" max="180" step="1" value="0"></div>
+    <div class="ctrl"><label>Field width <code>&sigma;</code><b id="vsig">0.35 m</b></label><input type="range" id="ssig" min="0.15" max="1.0" step="0.01" value="0.35"></div>
+    <div class="btns"><button id="bSnap">Snap to truth</button></div>
+  </div>
+
+  <div class="twocol">
+    <div class="panel mapcard">
+      <div class="cardtitle">Map + likelihood field <span>drag to move the candidate pose</span></div>
+      <canvas id="cvMap"></canvas>
+      <div class="stats" id="st"></div>
+    </div>
+    <div class="panel side">
+      <div class="gauge">
+        <label>Match score <code>W<sup>1/K</sup></code> <span style="color:var(--muted)">(avg endpoint likelihood)</span><b id="gGm">&mdash;</b></label>
+        <div class="bar"><i id="gBar"></i></div>
+        <div class="sub">total <code>W = &prod; L(z<sub>k</sub>)</code> = <b id="gW">&mdash;</b> &middot; endpoints on a wall <b id="gHit">&mdash;</b></div>
+      </div>
+      <div class="cbar"><span>far</span><i></i><span>on wall</span></div>
+      <div class="legend">
+        <div class="row"><span class="dot" style="background:var(--real)"></span> Real pose (fixed) &amp; its scan</div>
+        <div class="row"><span class="dot" style="background:var(--virtual)"></span> Candidate pose (movable)</div>
+        <div class="row"><span class="dot" style="background:var(--good)"></span> Projected endpoint (green = near a wall)</div>
+        <div class="row"><span class="dot" style="background:var(--bad)"></span> Projected endpoint (red = in open space)</div>
+      </div>
+      <div class="note">
+        The bright halo hugging every wall is the <b>precomputed likelihood field</b>. A good pose lands the projected scan endpoints right on the walls (green, bright), so <code>W</code> is high; a wrong pose throws them into the dark open space (red) and <code>W</code> collapses. No rays are traced here &mdash; only endpoint projection + a field lookup, which is why it runs fast on a CPU.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- map (cells), shared with the raycasting demos ---------- */
+const COLS=30, ROWS=22, MPC=0.2, MAXR=Math.hypot(COLS,ROWS);
+const rects=[
+  [0,0,30,1],[0,21,30,22],[0,0,1,22],[29,0,30,22],
+  [6,4,10,9],[16,3,19,13],[22,13,27,17],[5,15,13,16]
+];
+const grid=new Uint8Array(COLS*ROWS);
+const inRect=(x,y,r)=> x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3];
+for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){ let o=0; for(const r of rects) if(inRect(x,y,r)){o=1;break;} grid[y*COLS+x]=o; }
+const occ=(x,y)=> x<0||y<0||x>=COLS||y>=ROWS ? 1 : grid[y*COLS+x];
+const segs=[];
+for(const r of rects){ const[a,b,c,d]=r; segs.push([a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b]); }
+
+/* ray vs segment list -> range (cells). only used to fake the "real" lidar scan */
+function rayCast(ox,oy,ang){
+  const dx=Math.cos(ang),dy=Math.sin(ang); let best=MAXR;
+  for(const s of segs){ const ax=s[0],ay=s[1],ex=s[2]-s[0],ey=s[3]-s[1];
+    const den=dx*ey-dy*ex; if(Math.abs(den)<1e-9) continue;
+    const t=((ax-ox)*ey-(ay-oy)*ex)/den, u=((ax-ox)*dy-(ay-oy)*dx)/den;
+    if(t>=0 && u>=-1e-9 && u<=1+1e-9 && t<best) best=t; }
+  return best;
+}
+/* distance from a point to nearest wall segment (cells) -> the distance field */
+function d2seg(px,py,ax,ay,bx,by){ const ex=bx-ax,ey=by-ay,L2=ex*ex+ey*ey;
+  let t=L2>0?((px-ax)*ex+(py-ay)*ey)/L2:0; t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-(ax+t*ex), py-(ay+t*ey)); }
+function distField(px,py){ let m=1e9; for(const s of segs){ const d=d2seg(px,py,s[0],s[1],s[2],s[3]); if(d<m)m=d; } return m; }
+
+/* ---------- precompute the distance field D (metres), once ---------- */
+const D=new Float32Array(COLS*ROWS);
+for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){ D[y*COLS+x] = grid[y*COLS+x] ? 0 : distField(x+0.5,y+0.5)*MPC; }
+const dAt=(ex,ey)=>{ const cx=Math.floor(ex),cy=Math.floor(ey); if(cx<0||cy<0||cx>=COLS||cy>=ROWS) return 3.0; return D[cy*COLS+cx]; };
+
+/* ---------- state ---------- */
+const K=36;
+const TRUE={ x:3.5, y:11, th:0 };          // fixed real pose
+let virt={ x:13, y:10, th:0 };             // movable candidate
+let SIG=0.35;
+const obs=new Float64Array(K);             // observed scan ranges from TRUE (cells)
+for(let k=0;k<K;k++) obs[k]=rayCast(TRUE.x,TRUE.y,TRUE.th+k*2*Math.PI/K);
+
+let Lfield=null, fieldDirty=true;          // likelihood field = exp(-D^2/2sig^2), recompute on sigma
+function computeField(){
+  Lfield=new Float32Array(COLS*ROWS); const inv2s2=1/(2*SIG*SIG);
+  for(let i=0;i<D.length;i++) Lfield[i]=Math.exp(-(D[i]*D[i])*inv2s2);
+  fieldDirty=false;
+}
+
+/* ---------- canvas helpers ---------- */
+function fit(cv,cssW,cssH){ const dpr=window.devicePixelRatio||1; cv.style.height=cssH+'px';
+  cv.width=Math.round(cssW*dpr); cv.height=Math.round(cssH*dpr); const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx; }
+function getCSS(v){ return getComputedStyle(document.body).getPropertyValue(v).trim(); }
+function lerpCol(a,b,t){ return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`; }
+const RED=[255,107,107], GRN=[81,207,102];
+const MAGMA=[[10,13,18],[59,34,100],[140,41,129],[222,73,104],[254,159,109],[252,253,191]];
+function magma(t){ t=Math.max(0,Math.min(1,t)); const n=MAGMA.length-1,f=t*n,i=Math.min(n-1,Math.floor(f)),g=f-i,a=MAGMA[i],b=MAGMA[i+1];
+  return `rgb(${Math.round(a[0]+(b[0]-a[0])*g)},${Math.round(a[1]+(b[1]-a[1])*g)},${Math.round(a[2]+(b[2]-a[2])*g)})`; }
+function robotMark(ctx,X,Y,th,col,sc){
+  ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+Math.cos(th)*sc*1.3, Y+Math.sin(th)*sc*1.3); ctx.stroke();
+  ctx.beginPath(); ctx.arc(X,Y,sc*0.34,0,7); ctx.fillStyle='#0a0d12'; ctx.fill();
+  ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,sc*0.34,0,7); ctx.strokeStyle=col; ctx.stroke();
+}
+
+/* ---------- scoring ---------- */
+function score(){
+  const inv2s2=1/(2*SIG*SIG); let logW=0, hit=0; const eps=[];
+  for(let k=0;k<K;k++){ const a=virt.th+k*2*Math.PI/K;
+    const ex=virt.x+Math.cos(a)*obs[k], ey=virt.y+Math.sin(a)*obs[k];
+    const d=dAt(ex,ey); const L=Math.exp(-(d*d)*inv2s2);
+    logW+=Math.log(L+1e-12); if(d<SIG) hit++; eps.push({ex,ey,L});
+  }
+  return { W:Math.exp(logW), gm:Math.exp(logW/K), hit, eps };
+}
+
+/* ---------- render ---------- */
+function drawMap(s){
+  const cv=$('cvMap'); const w=cv.clientWidth||460, h=Math.round(w*ROWS/COLS);
+  const ctx=fit(cv,w,h); const sc=w/COLS; ctx.clearRect(0,0,w,h);
+  // likelihood field on free cells
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){ if(grid[y*COLS+x]) continue;
+    ctx.fillStyle=magma(Lfield[y*COLS+x]); ctx.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
+  // walls
+  ctx.fillStyle=getCSS('--wall');
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(grid[y*COLS+x]) ctx.fillRect(x*sc+0.4,y*sc+0.4,sc-0.8,sc-0.8);
+  // projection rays (candidate -> endpoint) faint
+  ctx.strokeStyle='rgba(255,180,84,0.20)'; ctx.lineWidth=1;
+  for(const e of s.eps){ ctx.beginPath(); ctx.moveTo(virt.x*sc,virt.y*sc); ctx.lineTo(e.ex*sc,e.ey*sc); ctx.stroke(); }
+  // endpoints coloured by likelihood
+  for(const e of s.eps){ ctx.beginPath(); ctx.arc(e.ex*sc,e.ey*sc,3.2,0,7); ctx.fillStyle=lerpCol(RED,GRN,e.L); ctx.fill();
+    ctx.lineWidth=1; ctx.strokeStyle='rgba(10,13,18,0.85)'; ctx.stroke(); }
+  robotMark(ctx, TRUE.x*sc, TRUE.y*sc, TRUE.th, getCSS('--real'), sc);
+  robotMark(ctx, virt.x*sc, virt.y*sc, virt.th, getCSS('--virtual'), sc);
+}
+function updateGauge(s){
+  $('gBar').style.width=(s.gm*100).toFixed(1)+'%';
+  $('gBar').style.background=lerpCol(RED,GRN,s.gm);
+  $('gGm').textContent=s.gm.toFixed(3);
+  $('gW').textContent = s.W>=1e-4 ? s.W.toFixed(4) : s.W.toExponential(2);
+  $('gHit').textContent=s.hit+' / '+K;
+  const dx=(virt.x-TRUE.x)*MPC, dy=(virt.y-TRUE.y)*MPC, dth=((virt.th-TRUE.th)*180/Math.PI+540)%360-180;
+  $('st').innerHTML=`candidate offset from truth: <b>${Math.hypot(dx,dy).toFixed(2)} m</b>, heading <b>${dth.toFixed(0)}°</b>`;
+}
+let queued=false;
+function render(){ queued=false; if(fieldDirty) computeField(); const s=score(); drawMap(s); updateGauge(s); }
+function schedule(){ if(!queued){ queued=true; requestAnimationFrame(render); } }
+
+/* ---------- interaction ---------- */
+$('sth').addEventListener('input',e=>{ virt.th=(+e.target.value)*Math.PI/180; $('vth').textContent=e.target.value+'°'; schedule(); });
+$('ssig').addEventListener('input',e=>{ SIG=+e.target.value; $('vsig').textContent=SIG.toFixed(2)+' m'; fieldDirty=true; schedule(); });
+$('bSnap').addEventListener('click',()=>{ virt={x:TRUE.x,y:TRUE.y,th:TRUE.th}; $('sth').value=0; $('vth').textContent='0°'; schedule(); });
+
+const cvMap=$('cvMap'); let drag=false;
+function place(ev){ const r=cvMap.getBoundingClientRect();
+  const cx=(ev.clientX-r.left)/r.width*COLS, cy=(ev.clientY-r.top)/r.height*ROWS;
+  if(cx<0.4||cy<0.4||cx>COLS-0.4||cy>ROWS-0.4) return;
+  if(occ(Math.floor(cx),Math.floor(cy))) return;
+  virt.x=cx; virt.y=cy; schedule(); }
+cvMap.addEventListener('pointerdown',e=>{ drag=true; cvMap.setPointerCapture(e.pointerId); place(e); });
+cvMap.addEventListener('pointermove',e=>{ if(drag) place(e); });
+cvMap.addEventListener('pointerup',()=>drag=false);
+window.addEventListener('resize',schedule);
+schedule();
+</script>
+</body>
+</html>
