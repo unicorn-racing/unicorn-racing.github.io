@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<h2 class="sr-only">Interactive visualization comparing the behavior of five methods for finding ray distance in an occupancy grid (Bresenham/DDA, Ray Marching, CDDT, Giant LUT, Segment Analytic)</h2>
 <style>
   .seg { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
   .seg button { padding:7px 12px; font-size:13px; border-radius:var(--border-radius-md);
@@ -12,7 +12,7 @@
   .chip { background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:9px 11px; }
   .chip .k { font-size:11px; color:var(--color-text-tertiary); margin-bottom:2px; }
   .chip .v { font-size:14px; font-weight:500; color:var(--color-text-primary); }
-</style></head><body>
+</style>
 
 <div class="seg" id="rc-seg"></div>
 
@@ -26,7 +26,6 @@
 <p style="font-size:12px; color:var(--color-text-tertiary); margin:6px 0 0">You can move the robot by clicking/dragging on the canvas.</p>
 
 <div class="chips" id="rc-chips"></div>
-
 
 <script>
 (function(){
@@ -239,4 +238,4 @@
   syncBtns();
   renderChips(draw());
 })();
-</script></body></html>
+</script>
