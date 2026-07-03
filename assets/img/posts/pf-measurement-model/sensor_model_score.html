@@ -35,8 +35,10 @@
   .right{width:100%}
   .cardtitle{font-size:12px;color:var(--text);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
   .cardtitle span{color:var(--muted);font-weight:400}
+  html{overflow:hidden}
   canvas{width:100%;background:#0a0d12;border-radius:8px;display:block;touch-action:none}
-  #cvMap{cursor:crosshair}
+  #cvMap{cursor:crosshair;max-width:340px;margin:0 auto}
+  #cvTable{max-width:200px;margin:0 auto}
   .gauge{margin-top:14px}
   .gauge label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
   .gauge label code{color:var(--text);background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
@@ -278,7 +280,7 @@ function drawTable(){
 
 /* ---------- draw per-ray likelihood curve ---------- */
 function drawCurve(s){
-  const cv=$('cvCurve'); const w=cv.clientWidth||360, h=210;
+  const cv=$('cvCurve'); const w=cv.clientWidth||360, h=145;
   const ctx=fit(cv,w,h);
   const padL=34, padR=12, padT=14, padB=26;
   const gx0=padL, gx1=w-padR, gy0=padT, gy1=h-padB;

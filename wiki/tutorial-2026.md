@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "2026 Tutorial"
+title: "2026 IFAC Busan Tutorial"
 permalink: /wiki/2026-tutorial/
 ---
 

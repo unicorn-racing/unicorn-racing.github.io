@@ -4,7 +4,7 @@
 #   - url이 실제 포스트와 매칭되면 포스트 title/링크 자동 사용
 #   - url이 없거나 "todo/" 이면 회색 "준비 중" 항목으로 표시 (글 완성 후 실제 슬러그로 교체)
 
-title: "2026 Tutorial"
+title: "2026 IFAC Busan Tutorial"
 icon: "fas fa-flag-checkered"
 
 groups:
@@ -13,7 +13,7 @@ groups:
       - title: "UNICORN Racing Stack Build for Simulation and Remote Race Control"
         url: "/posts/racing-stack-build-simulation-remote/"
       - title: "UNICORN Racing Stack Build on RaceCar"
-        url: "todo/"
+        url: "/posts/racing-stack-build-racecar/"
       - title: "Hokuyo LiDAR Setup"
         url: "/posts/hokuyo-lidar-setup/"
       - title: "VESC Setup"
@@ -73,8 +73,8 @@ groups:
       - title: "Localization - Mapping"
         url: "todo/"
       - title: "Localization - Particle filter (Motion model)"
-        url: "todo/"
+        url: "/posts/pf-motion-model/"
       - title: "Localization - Particle filter (Measurement model)"
-        url: "todo/"
+        url: "/posts/pf-measurement-model/"
       - title: "Localization - Cartographer"
         url: "todo/"
