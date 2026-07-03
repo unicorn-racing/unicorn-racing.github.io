@@ -1,0 +1,24 @@
+# Advanced tutorial — ordered list
+# title은 url 매칭이 실패하거나 외부 링크일 때만 표시됨(포스트와 매칭되면 포스트 title 사용)
+# url을 빼면 회색 비활성(TODO)로 표시됩니다.
+
+title: "Advanced"
+icon: "fas fa-cogs"
+steps:
+  - title: "VESC HFI 가이드"
+    url: "/posts/vesc-hfi-guide/"
+
+  - title: "VESC Hall Sensor 사용법"
+    url: "/posts/vesc-hall-sensor-guide/"
+
+  - title: "서보 모터 입력 전압의 중요성과 BEC 활용 방법"
+    url: "/posts/servo-voltage-bec/"
+
+  - title: "현재 상태 LED로 표시하기 (blink mk3)"
+    url: "/posts/status-led-blink-mk3/"
+
+  - title: "12mm 육각 휠 허브를 17mm로 확장하는 방법"
+    url: "/posts/12mm-to-17mm-hex-hub-adapter/"
+
+  - title: "Unicorn Horn 제작 과정"
+    url: "/posts/unicorn-horn/"

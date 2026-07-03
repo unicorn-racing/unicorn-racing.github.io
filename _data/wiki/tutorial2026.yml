@@ -1,0 +1,92 @@
+# 2026 Tutorial — grouped ordered list
+# 구조: groups -> (steps  또는  subgroups -> steps)
+# step: { title, url }
+#   - url이 실제 포스트와 매칭되면 포스트 title/링크 자동 사용
+#   - url이 없거나 "todo/" 이면 회색 "준비 중" 항목으로 표시 (글 완성 후 실제 슬러그로 교체)
+
+title: "2026 Tutorial"
+icon: "fas fa-flag-checkered"
+
+groups:
+  - title: "Prerequisite"
+    steps:
+      - title: "UNICORN Racing Stack Build for Simulation and Remote Race Control"
+        url: "todo/"
+      - title: "UNICORN Racing Stack Build on RaceCar"
+        url: "todo/"
+      - title: "Hokuyo LiDAR Setup"
+        url: "todo/"
+      - title: "VESC Setup"
+        url: "todo/"
+
+  - title: "Day 1 — Simulation (7.7)"
+    subgroups:
+      - title: "Morning"
+        steps:
+          - title: "Unicorn Racing Introduction"
+            url: "todo/"
+          - title: "Basic Simulator Usage"
+            url: "todo/"
+          - title: "Using the Pitwall Panel in the Simulator"
+            url: "todo/"
+          - title: "Using Pitwall Telemetry"
+            url: "todo/"
+          - title: "How to use Dynamic reconfigure for tuning"
+            url: "todo/"
+          - title: "Extract Centerline and Track boundary from map image"
+            url: "todo/"
+          - title: "Global Trajectory Optimization"
+            url: "todo/"
+          - title: "Mintime optimization"
+            url: "todo/"
+          - title: "Velocity Planner"
+            url: "todo/"
+          - title: "Frenet Coordinate"
+            url: "todo/"
+      - title: "Afternoon"
+        steps:
+          - title: "Advanced Pure Pursuit: From Theory to Tuning"
+            url: "todo/"
+          - title: "Detection-Clustering"
+            url: "todo/"
+          - title: "Detection-Feature Extraction"
+            url: "todo/"
+          - title: "Frenet-based Tracking"
+            url: "todo/"
+          - title: "Map Filtering - Grid Filter"
+            url: "todo/"
+          - title: "Opponent Trajectory Prediction with Gaussian Process"
+            url: "todo/"
+          - title: "Static Obstacle Avoidance"
+            url: "todo/"
+          - title: "Dynamic Obstacle Avoidance"
+            url: "todo/"
+          - title: "State machine"
+            url: "todo/"
+
+  - title: "Day 2 — Real-Race (7.8)"
+    subgroups:
+      - title: "Morning"
+        steps:
+          - title: "Communication Setup"
+            url: "todo/"
+          - title: "ERPM Gain && Servo Gain tuning"
+            url: "todo/"
+          - title: "Advanced(Adaptive) wheel odometry"
+            url: "todo/"
+          - title: "TF Configuration"
+            url: "todo/"
+      - title: "Afternoon"
+        steps:
+          - title: "Localization - Overview"
+            url: "todo/"
+          - title: "Localization - Mapping"
+            url: "todo/"
+          - title: "Localization - Particle filter (Motion model)"
+            url: "todo/"
+          - title: "Localization - Particle filter (Measurement model)"
+            url: "todo/"
+          - title: "Localization - Cartographer"
+            url: "todo/"
+          - title: "Localization - 2D ICP"
+            url: "todo/"

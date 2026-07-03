@@ -1,0 +1,61 @@
+# Beginner tutorial — ordered list
+# title은 url 매칭이 실패하거나 외부 링크일 때만 표시됨(포스트와 매칭되면 포스트 title 사용)
+# url을 빼면 회색 비활성(TODO)로 표시됩니다.
+
+title: "Beginner"
+icon: "fas fa-rocket"
+steps:
+  - title: "회로 설계 방식 및 유의점, 개선점"
+    url: "/posts/circuit-wiring-guide/"
+
+  - title: "VESC와 배터리, 모터 연결하는 방법"
+    url: "/posts/vesc-battery-motor-connection/"
+
+  - title: "VESC tool 다운로드 하기"
+    url: "/posts/vesc-tool-download/"
+
+  - title: "VESC tool 기본 사용 방법"
+    url: "/posts/vesc-tool-basic-usage/"
+
+  - title: "VESC Firmware Upgrade Guide"
+    url: "/posts/vesc-firmware-upgrade-guide/"
+
+  - title: "모터 연결하고 가장 먼저 해야하는 것 - FOC Tab"
+    url: "/posts/vesc-foc-tab-first/"
+
+  - title: "VESC IMU"
+    url: "/posts/vesc-imu/"
+
+  - title: "General Tab (Motor Settings)"
+    url: "/posts/vesc-general-tab-motor-settings/"
+
+  - title: "PID Controllers"
+    url: "/posts/vesc-pid-controllers/"
+
+  - title: "Enable Servo Output"
+    url: "/posts/vesc-enable-servo-output/"
+
+  - title: "Hokuyo LiDAR Power cable build (TODO)"
+
+  - title: "Build Serpent SRX8 (TODO)"
+
+  - title: "서보 중앙 정렬 후 서보 혼 결합"
+    url: "/posts/servo-horn-after-alignment/"
+
+  - title: "Upper plate 설계도 공유 및 세부사항"
+    url: "/posts/upper-plate-design-details/"
+
+  - title: "샤시 및 상판에 부품 체결"
+    url: "/posts/chassis-top-plate-assembly/"
+
+  - title: "선 정리 및 마무리"
+    url: "/posts/wire-management-finish/"
+
+  - title: "ERPM gain 찾는 방법"
+    url: "/posts/erpm-gain-calibration/"
+
+  - title: "How to find Servo parameter"
+    url: "/posts/servo-parameter/"
+
+  - title: "base_link 기준 sensor TF 설정하기"
+    url: "/posts/base-link-sensor-tf/"

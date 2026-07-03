@@ -1,0 +1,47 @@
+{% comment %}
+  Renders an ordered tutorial list from a wiki data section (or group/subgroup).
+  Usage: {% include wiki-list.html section=site.data.wiki.beginner %}
+  Each step: { title, url (optional), external (optional) }
+  - url matching a bilingual post -> shows ko/en <li> (filtered by lang-toggle.js)
+  - url empty / "todo/" / "todo" / "#" -> greyed-out (is-disabled) placeholder
+{% endcomment %}
+<ol class="wiki-list">
+  {% for link in include.section.steps %}
+  {% assign is_todo = false %}
+  {% if link.url == nil or link.url == "" or link.url == "todo/" or link.url == "todo" or link.url == "#" %}
+    {% assign is_todo = true %}
+  {% endif %}
+  {% if is_todo == false %}
+    {% if link.external %}
+    <li>
+      <a href="{{ link.url }}" target="_blank">{{ link.title }}</a>
+    </li>
+    {% else %}
+      {% assign matched_post = site.posts | where: "url", link.url | first %}
+      {% if matched_post and matched_post.lang_ref %}
+        {% assign same_lang_posts = site.posts | where: "lang_ref", matched_post.lang_ref %}
+        {% assign ko_post = same_lang_posts | where_exp: "p", "p.lang == 'ko' or p.lang == nil" | first %}
+        {% assign en_post = same_lang_posts | where: "lang", "en" | first %}
+        {% if ko_post %}
+        <li data-lang="ko" data-lang-ref="{{ ko_post.lang_ref }}">
+          <a href="{{ ko_post.url | relative_url }}">{{ ko_post.title }}</a>
+        </li>
+        {% endif %}
+        {% if en_post %}
+        <li data-lang="en" data-lang-ref="{{ en_post.lang_ref }}">
+          <a href="{{ en_post.url | relative_url }}">{{ en_post.title }}</a>
+        </li>
+        {% endif %}
+      {% else %}
+      <li>
+        <a href="{{ link.url | relative_url }}">{{ link.title }}</a>
+      </li>
+      {% endif %}
+    {% endif %}
+  {% else %}
+  <li>
+    <span class="is-disabled">{{ link.title }}</span>
+  </li>
+  {% endif %}
+  {% endfor %}
+</ol>
