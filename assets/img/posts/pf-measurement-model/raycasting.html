@@ -1,31 +1,58 @@
-<h2 class="sr-only">Interactive visualization comparing the behavior of five methods for finding ray distance in an occupancy grid (Bresenham/DDA, Ray Marching, CDDT, Giant LUT, Segment Analytic)</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raycasting — five ways to find the wall</title>
 <style>
-  .seg { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
-  .seg button { padding:7px 12px; font-size:13px; border-radius:var(--border-radius-md);
-    border:0.5px solid var(--color-border-secondary); background:transparent;
-    color:var(--color-text-secondary); cursor:pointer; transition:all .15s; }
-  .seg button:hover { background:var(--color-background-secondary); }
-  .seg button.on { border-width:2px; font-weight:500; color:var(--color-text-primary); }
-  #rc-canvas { width:100%; height:auto; display:block; border-radius:var(--border-radius-md);
-    border:0.5px solid var(--color-border-tertiary); touch-action:none; cursor:crosshair; }
-  .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:12px; }
-  .chip { background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:9px 11px; }
-  .chip .k { font-size:11px; color:var(--color-text-tertiary); margin-bottom:2px; }
-  .chip .v { font-size:14px; font-weight:500; color:var(--color-text-primary); }
+  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3550; --text:#e6edf3; --muted:#8b98a5; --accent:#4cc2ff;
+         --blue:#6bb8f0; --teal:#5dcaa5; --amber:#ffb454; --purple:#afa9ec; --coral:#f0997b; --wall:#454f5e; --robot:#ffb454; --hit:#ff7a90; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.4}
+  header{padding:16px 20px 8px;border-bottom:1px solid var(--line)}
+  header h1{margin:0 0 4px;font-size:18px;font-weight:600}
+  header p{margin:0;color:var(--muted);font-size:12px}
+  header code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11px}
+  .wrap{padding:16px 20px 40px;max-width:840px;margin:0 auto}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .seg button{padding:7px 12px;font-size:13px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);cursor:pointer;transition:all .15s}
+  .seg button:hover{color:var(--text);border-color:var(--accent)}
+  .seg button.on{border-width:2px;font-weight:600;color:var(--text);background:var(--panel)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  #rc-canvas{width:100%;height:auto;display:block;background:#0a0d12;border-radius:8px;
+    border:1px solid var(--line);touch-action:none;cursor:crosshair}
+  .ctrlrow{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px;color:var(--muted)}
+  .ctrlrow input[type=range]{flex:1;accent-color:var(--accent)}
+  .ctrlrow .v{min-width:42px;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+  .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+  .chip .k{font-size:11px;color:var(--muted);margin-bottom:2px}
+  .chip .v{font-size:14px;font-weight:600;color:var(--text)}
+  .note{margin-top:12px;font-size:11px;color:var(--muted)}
 </style>
+</head>
+<body>
+<header>
+  <h1>Raycasting — five ways to find the wall</h1>
+  <p>How a virtual lidar ray finds the nearest wall in an occupancy grid. Same query, five strategies with different
+     precompute / memory / precision trade-offs. Pick a method, sweep the <code>angle</code>, drag the robot.</p>
+</header>
+<div class="wrap">
+  <div class="seg" id="rc-seg"></div>
 
-<div class="seg" id="rc-seg"></div>
+  <div class="panel">
+    <canvas id="rc-canvas"></canvas>
+    <div class="ctrlrow">
+      <span style="white-space:nowrap">Ray angle</span>
+      <input type="range" id="rc-ang" min="0" max="359" value="18" step="1">
+      <span class="v" id="rc-angv">18&deg;</span>
+    </div>
+  </div>
 
-<canvas id="rc-canvas"></canvas>
-
-<div style="display:flex; align-items:center; gap:12px; margin-top:12px; font-size:13px; color:var(--color-text-secondary)">
-  <span style="white-space:nowrap"><i class="ti ti-rotate-clockwise" aria-hidden="true"></i> Angle</span>
-  <input type="range" id="rc-ang" min="0" max="359" value="18" step="1" style="flex:1">
-  <span id="rc-angv" style="min-width:42px; text-align:right">18°</span>
+  <div class="chips" id="rc-chips"></div>
+  <p class="note">Drag on the canvas to move the robot. Grey cells are walls; the coloured dot is the ray's hit point.</p>
 </div>
-<p style="font-size:12px; color:var(--color-text-tertiary); margin:6px 0 0">You can move the robot by clicking/dragging on the canvas.</p>
-
-<div class="chips" id="rc-chips"></div>
 
 <script>
 (function(){
@@ -33,17 +60,12 @@
   const ctx = cv.getContext('2d');
   const cols=30, rows=22, cs=21;
   const W=cols*cs, H=rows*cs;
-  let dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  function pal(){ return dark ? {
-    grid:'rgba(255,255,255,0.05)', free:'rgba(255,255,255,0.015)', obst:'#5F5E5A',
-    txt:'#c2c0b6', robot:'#FAC775', hit:'#F09595',
-    blue:'#85B7EB', teal:'#5DCAA5', amber:'#FAC775', purple:'#AFA9EC', coral:'#F0997B'
-  } : {
-    grid:'rgba(0,0,0,0.06)', free:'rgba(0,0,0,0.012)', obst:'#888780',
-    txt:'#3d3d3a', robot:'#BA7517', hit:'#E24B4A',
-    blue:'#378ADD', teal:'#1D9E75', amber:'#EF9F27', purple:'#7F77DD', coral:'#D85A30'
-  }; }
-  let C = pal();
+
+  // fixed dark palette (matches :root)
+  const C = {
+    grid:'rgba(255,255,255,0.05)', obst:'#454f5e', robot:'#ffb454', hit:'#ff7a90',
+    blue:'#6bb8f0', teal:'#5dcaa5', amber:'#ffb454', purple:'#afa9ec', coral:'#f0997b'
+  };
 
   const rects = [
     [0,0,30,1],[0,21,30,22],[0,0,1,22],[29,0,30,22],
@@ -118,14 +140,13 @@
   function dot(x,y,r,col){ctx.beginPath();ctx.arc(px(x),px(y),r,0,7);ctx.fillStyle=col;ctx.fill();}
 
   function draw(){
-    C=pal();
     ctx.clearRect(0,0,W,H);
     if(method==='rm'){
       let mx=0; for(let i=0;i<dt.length;i++) if(dt[i]>mx) mx=dt[i];
       for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
         if(grid[y*cols+x]) continue;
         const a=Math.min(1,dt[y*cols+x]/mx);
-        ctx.fillStyle = dark? `rgba(93,202,165,${0.04+a*0.22})` : `rgba(29,158,117,${0.03+a*0.16})`;
+        ctx.fillStyle = `rgba(93,202,165,${0.04+a*0.22})`;
         ctx.fillRect(px(x),px(y),cs,cs);
       }
     }
@@ -141,7 +162,7 @@
 
     if(method==='dda'){
       const r=dda(robot.x,robot.y,ang);
-      ctx.fillStyle = dark?'rgba(133,183,235,0.32)':'rgba(55,138,221,0.28)';
+      ctx.fillStyle = 'rgba(133,183,235,0.32)';
       for(const c of r.vis) ctx.fillRect(px(c.x)+0.5,px(c.y)+0.5,cs-1,cs-1);
       line(robot.x,robot.y,r.hx,r.hy,C.blue,2);
       dot(r.hx,r.hy,5,C.hit);
@@ -160,7 +181,7 @@
       const N=24, stub=1.6;
       for(let k=0;k<N;k++){ const aa=k*2*Math.PI/N;
         line(robot.x,robot.y,robot.x+Math.cos(aa)*stub,robot.y+Math.sin(aa)*stub,
-          dark?'rgba(250,199,117,0.25)':'rgba(239,159,39,0.3)',1); }
+          'rgba(255,180,84,0.25)',1); }
       const step=2*Math.PI/N;
       let q=((ang%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
       const lo=Math.floor(q/step)*step, hi=lo+step;
@@ -175,7 +196,7 @@
       info={a:['Lookup','2 + Interpolation'],b:['Precomputation','Directional LUT'],c:['Memory','Compressed storage'],d:['PCDDT','Reduced by pruning']};
     }
     else if(method==='glt'){
-      ctx.fillStyle = dark?'rgba(175,169,236,0.18)':'rgba(127,119,221,0.16)';
+      ctx.fillStyle = 'rgba(175,169,236,0.20)';
       ctx.fillRect(px(Math.floor(robot.x)),px(Math.floor(robot.y)),cs,cs);
       const r=dda(robot.x,robot.y,ang);
       line(robot.x,robot.y,r.hx,r.hy,C.purple,2);
@@ -196,7 +217,7 @@
     }
 
     dot(robot.x,robot.y,5,C.robot);
-    ctx.strokeStyle=dark?'#000':'#fff'; ctx.lineWidth=1.5;
+    ctx.strokeStyle='#0a0d12'; ctx.lineWidth=1.5;
     ctx.beginPath();ctx.arc(px(robot.x),px(robot.y),5,0,7);ctx.stroke();
     return info;
   }
@@ -207,11 +228,14 @@
   }
 
   const methods=[['dda','Bresenham / DDA'],['rm','Ray Marching (sphere tracing)'],['cddt','CDDT / PCDDT'],['glt','Giant LUT'],['seg','Segment Analytic']];
+  const accent={dda:C.blue,rm:C.teal,cddt:C.amber,glt:C.purple,seg:C.coral};
   const segEl=document.getElementById('rc-seg');
   segEl.innerHTML=methods.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join('');
   function syncBtns(){ segEl.querySelectorAll('button').forEach(b=>{
-    b.classList.toggle('on', b.dataset.m===method);
-    b.style.borderColor = b.dataset.m===method ? ({dda:C.blue,rm:C.teal,cddt:C.amber,glt:C.purple,seg:C.coral}[method]) : '';
+    const on=b.dataset.m===method;
+    b.classList.toggle('on', on);
+    b.style.borderColor = on ? accent[method] : '';
+    b.style.color = on ? accent[method] : '';
   }); }
   segEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return;
     method=b.dataset.m; syncBtns(); renderChips(draw()); });
@@ -229,8 +253,6 @@
   cv.addEventListener('pointermove',e=>{if(drag)place(e);});
   cv.addEventListener('pointerup',()=>drag=false);
 
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ev=>{dark=ev.matches;C=pal();syncBtns();renderChips(draw());});
-
   function size(){ const dpr=Math.min(2,window.devicePixelRatio||1);
     cv.width=W*dpr; cv.height=H*dpr; cv.style.aspectRatio=W+'/'+H;
     ctx.setTransform(dpr,0,0,dpr,0,0); }
@@ -239,3 +261,5 @@
   renderChips(draw());
 })();
 </script>
+</body>
+</html>
