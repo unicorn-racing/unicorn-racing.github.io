@@ -17,7 +17,7 @@ groups:
       - title: "Hokuyo LiDAR Setup"
         url: "/posts/hokuyo-lidar-setup/"
       - title: "VESC Setup"
-        url: "todo/"
+        url: "/posts/vesc-port-setup/"
 
   - title: "Day 1 — Simulation (7.7)"
     steps:
