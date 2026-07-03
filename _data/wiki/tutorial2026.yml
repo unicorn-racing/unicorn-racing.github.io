@@ -42,7 +42,7 @@ groups:
       - title: "Advanced Pure Pursuit: From Theory to Tuning"
         url: "todo/"
       - title: "Detection-Clustering"
-        url: "todo/"
+        url: "/posts/detection-clustering/"
       - title: "Detection-Feature Extraction"
         url: "todo/"
       - title: "Frenet-based Tracking"

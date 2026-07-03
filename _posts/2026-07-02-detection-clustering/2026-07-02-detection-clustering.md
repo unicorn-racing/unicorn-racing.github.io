@@ -98,7 +98,7 @@ $$
 
 ## 3. Dual-Stage Adaptive Breakpoint Detector
 
-![](/assets/img/posts/detection-clustering/image-4.png)
+![](/assets/img/posts/detection-clustering/image-4.png){: width="252" height="206" }
 
 실제 주행에서는 차량이 라이다에 연속적으로 측정되지 않는 경우가 생깁니다(over-segmentation problem). 예를 들어 다음과 같은 상황입니다.
 
@@ -112,7 +112,7 @@ ABD는 이 순간 breakpoint로 오인해 클러스터를 끊습니다.
 
 ### 아이디어: 끊되, 바로 포기하지 않는다
 
-핵심은 **breakpoint가 뜨면 곧장 새 물체를 만들지 말고, 기존 물체에 다시 이어붙일 수 있는지 한 번 더 확인**하는 것입니다.
+핵심은 **breakpoint가 뜨면 곧장 새 cluster를 만들지 말고, 기존 cluster에 다시 이어붙일 수 있는지 한 번 더 확인**하는 것입니다.
 
 - **Stage 1 (adaptive)** — ABD로 현재 클러스터에 이어붙이기 시도.
 
@@ -156,7 +156,8 @@ Stage 2는 사실상 **클러스터 끝점들에 대한 고정 반경 single-lin
   function fit(f) {
     try {
       var d = f.contentDocument || f.contentWindow.document;
-      var h = Math.ceil(d.documentElement.scrollHeight);
+      var b = d.body;
+      var h = Math.ceil(Math.max(b.scrollHeight, b.offsetHeight, b.getBoundingClientRect().bottom));
       if (h > 60) f.style.height = (h + 4) + "px";
     } catch (e) {}
   }

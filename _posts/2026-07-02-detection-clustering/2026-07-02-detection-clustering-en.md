@@ -98,7 +98,7 @@ In the demo below you can play with the adaptive threshold (ABD) directly. Adjus
 
 ## 3. Dual-Stage Adaptive Breakpoint Detector
 
-![](/assets/img/posts/detection-clustering/image-4.png)
+![](/assets/img/posts/detection-clustering/image-4.png){: width="252" height="206" }
 
 In real driving, a car is sometimes not measured continuously by the LiDAR (the over-segmentation problem). For example:
 
@@ -112,7 +112,7 @@ When this happens, it can cause trouble in the tracking module when linking dete
 
 ### The Idea: Split, But Don't Give Up Right Away
 
-The key is to **not immediately create a new object when a breakpoint fires; check once more whether it can be re-attached to an existing object**.
+The key is to **not immediately create a new cluster when a breakpoint fires; check once more whether it can be re-attached to an existing cluster**.
 
 - **Stage 1 (adaptive)** — try to attach to the current cluster with ABD.
 
@@ -156,7 +156,8 @@ For real-world performance, the following also matter:
   function fit(f) {
     try {
       var d = f.contentDocument || f.contentWindow.document;
-      var h = Math.ceil(d.documentElement.scrollHeight);
+      var b = d.body;
+      var h = Math.ceil(Math.max(b.scrollHeight, b.offsetHeight, b.getBoundingClientRect().bottom));
       if (h > 60) f.style.height = (h + 4) + "px";
     } catch (e) {}
   }
