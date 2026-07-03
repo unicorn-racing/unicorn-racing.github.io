@@ -78,5 +78,3 @@ groups:
         url: "todo/"
       - title: "Localization - Cartographer"
         url: "todo/"
-      - title: "Localization - 2D ICP"
-        url: "todo/"
