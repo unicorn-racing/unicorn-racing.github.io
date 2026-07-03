@@ -27,11 +27,12 @@
   button{padding:7px 12px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;transition:all .15s}
   button:hover{border-color:var(--accent);color:var(--accent)}
   button.on{border-color:var(--good);color:var(--good)}
-  .twocol{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .sensorlayout{display:flex;flex-direction:column;gap:16px}
+  .toprow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .left{flex:1 1 300px;min-width:270px}
-  .right{flex:1.25 1 320px;min-width:300px}
-  .tbl{flex:0.85 1 240px;min-width:230px}
+  .left{flex:1 1 0;min-width:0}
+  .tbl{flex:1 1 0;min-width:0}
+  .right{width:100%}
   .cardtitle{font-size:12px;color:var(--text);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
   .cardtitle span{color:var(--muted);font-weight:400}
   canvas{width:100%;background:#0a0d12;border-radius:8px;display:block;touch-action:none}
@@ -77,25 +78,27 @@
     </div>
   </div>
 
-  <div class="twocol">
-    <div class="panel left">
-      <div class="cardtitle">Per-ray likelihood <span>each dot = one ray, height = its score</span></div>
-      <canvas id="cvCurve"></canvas>
-      <div class="gauge">
-        <label>Match score <code>W<sup>1/K</sup></code> <span style="color:var(--muted)">(avg ray likelihood)</span><b id="gGm">&mdash;</b></label>
-        <div class="bar"><i id="gBar"></i></div>
-        <div class="sub">total weight <code>W = &prod; p(z<sub>k</sub>)</code> = <b id="gW">&mdash;</b> &middot; log&nbsp;W <b id="gLog">&mdash;</b> &middot; rays within &sigma; <b id="gMatch">&mdash;</b></div>
+  <div class="sensorlayout">
+    <div class="toprow">
+      <div class="panel left">
+        <div class="cardtitle">Per-ray likelihood <span>each dot = one ray, height = its score</span></div>
+        <canvas id="cvCurve"></canvas>
+        <div class="gauge">
+          <label>Match score <code>W<sup>1/K</sup></code> <span style="color:var(--muted)">(avg ray likelihood)</span><b id="gGm">&mdash;</b></label>
+          <div class="bar"><i id="gBar"></i></div>
+          <div class="sub">total weight <code>W = &prod; p(z<sub>k</sub>)</code> = <b id="gW">&mdash;</b> &middot; log&nbsp;W <b id="gLog">&mdash;</b> &middot; rays within &sigma; <b id="gMatch">&mdash;</b></div>
+        </div>
+      </div>
+      <div class="panel tbl">
+        <div class="cardtitle">Sensor model table <span>single-ray p(z<sub>k</sub>)</span></div>
+        <canvas id="cvTable"></canvas>
+        <div class="cbar"><span>p = 0</span><i></i><span>p = 1</span></div>
       </div>
     </div>
     <div class="panel right">
       <div class="cardtitle">Map <span>drag to move the virtual lidar</span></div>
       <canvas id="cvMap"></canvas>
       <div class="stats" id="st"></div>
-    </div>
-    <div class="panel tbl">
-      <div class="cardtitle">Sensor model table <span>single-ray p(z<sub>k</sub>)</span></div>
-      <canvas id="cvTable"></canvas>
-      <div class="cbar"><span>p = 0</span><i></i><span>p = 1</span></div>
     </div>
   </div>
 
