@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grid Filter — map-based on-track filtering</title>
+<style>
+  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3550; --text:#e6edf3; --muted:#8b98a5; --accent:#4cc2ff; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.4}
+  header{padding:16px 20px 8px;border-bottom:1px solid var(--line)}
+  header h1{margin:0 0 4px;font-size:18px;font-weight:600}
+  header p{margin:0;color:var(--muted);font-size:12px}
+  .wrap{padding:16px 20px 40px;max-width:1100px;margin:0 auto}
+  .globals{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+  .ctrl{display:flex;flex-direction:column;gap:3px;min-width:150px}
+  .ctrl label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .ctrl label b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  canvas{width:100%;background:#0a0d12;border-radius:8px;display:block}
+  .stats{margin-top:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:16px}
+  .stats b{color:var(--text)}
+  .legend{margin-top:16px;color:var(--muted);font-size:11px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .dot{border-radius:50%}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grid Filter — map-based on-track filtering</h1>
+  <p>From a known occupancy map, the free (drivable) region is shrunk by <b>erosion</b> (= inflating the walls inward) and only LiDAR points inside it are kept. Increase the kernel size to see how points near the boundary get dropped.</p>
+</header>
+<div class="wrap">
+  <div class="globals">
+    <div class="ctrl"><label>Erosion kernel (px) <b id="kV">3</b></label><input type="range" id="k" min="1" max="17" step="2" value="3"></div>
+    <div class="ctrl"><label>Points <b id="nV">70</b></label><input type="range" id="n" min="20" max="200" step="10" value="70"></div>
+    <button id="regen">🎲 Regenerate points</button>
+    <span id="cnt" style="color:var(--muted);font-size:12px;align-self:center"></span>
+  </div>
+  <div class="panel">
+    <canvas id="cv"></canvas>
+    <div class="stats" id="st">free region = track (drivable) · band removed by erosion = wall inflation zone</div>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:#1c2a40"></span>free (track)</span>
+    <span><span class="sw" style="background:#0a0d12"></span>wall / off-track</span>
+    <span><span class="sw" style="background:#3a2333"></span>eroded away (inflated wall)</span>
+    <span><span class="sw dot" style="background:#3cb44b"></span>kept (on-track)</span>
+    <span><span class="sw dot" style="background:#6b7a90"></span>dropped</span>
+  </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const W=150,H=94,cx=W/2,cy=H/2;
+const ao=64,bo=40,ai=34,bi=17;   // outer / inner ellipse radii -> ring corridor
+
+// free ring: inside outer ellipse AND outside inner ellipse
+function freeAt(x,y){
+  const eo=((x-cx)/ao)**2+((y-cy)/bo)**2, ei=((x-cx)/ai)**2+((y-cy)/bi)**2;
+  return eo<1 && ei>1;
+}
+// build free mask
+const free=[]; for(let y=0;y<H;y++){free.push([]);for(let x=0;x<W;x++)free[y].push(freeAt(x,y));}
+
+// MORPH_RECT erosion: eroded = AND over k x k window
+function erode(k){
+  const r=(k-1)>>1, out=[];
+  for(let y=0;y<H;y++){out.push([]);for(let x=0;x<W;x++){
+    let ok=true;
+    for(let dy=-r;dy<=r&&ok;dy++)for(let dx=-r;dx<=r;dx++){
+      const yy=y+dy,xx=x+dx;
+      if(yy<0||xx<0||yy>=H||xx>=W||!free[yy][xx]){ok=false;break;}
+    }
+    out[y].push(ok);
+  }}
+  return out;
+}
+
+// points: seeded, fixed until regenerate
+let seed=7;
+function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+let pts=[];
+function genPoints(n){
+  seed=Math.floor(Math.random()*1e6);
+  pts=[];
+  // 1) an opponent blob well inside the ring
+  const t=rnd()*2*Math.PI, rmid=(ao+ai)/2, rr=(bo+bi)/2;
+  const ox=cx+Math.cos(t)*rmid*0.82, oy=cy+Math.sin(t)*rr*0.82;
+  for(let i=0;i<12;i++)pts.push([ox+(rnd()-0.5)*6,oy+(rnd()-0.5)*6]);
+  // 2) wall clutter near boundaries + scattered
+  while(pts.length<n){
+    const x=rnd()*W,y=rnd()*H;
+    pts.push([x,y]);
+  }
+}
+genPoints(70);
+
+function setup(cv){
+  const dpr=window.devicePixelRatio||1,cssW=cv.clientWidth||900,cssH=Math.round(cssW*H/W);
+  cv.style.height=cssH+'px';cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,cssW,cssH};
+}
+function draw(){
+  const k=+$('k').value,n=+$('n').value;
+  if(pts.length!==n)genPoints(n);
+  const eroded=erode(k);
+  const cv=$('cv'),{ctx,cssW,cssH}=setup(cv);
+  const sx=cssW/W,sy=cssH/H;
+  ctx.clearRect(0,0,cssW,cssH);
+  // cells
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let col='#0a0d12';               // wall / off-track
+    if(free[y][x]) col=eroded[y][x]?'#1c2a40':'#3a2333';  // free vs eroded-away
+    ctx.fillStyle=col; ctx.fillRect(x*sx,cssH-(y+1)*sy,sx+0.5,sy+0.5);
+  }
+  // points
+  let kept=0;
+  for(const [x,y] of pts){
+    const px=Math.floor(x),py=Math.floor(y);
+    const inside=(px>=0&&py>=0&&px<W&&py<H&&eroded[py][px]);
+    if(inside)kept++;
+    ctx.fillStyle=inside?'#3cb44b':'#6b7a90';
+    ctx.beginPath();ctx.arc(x*sx,cssH-y*sy,3.2,0,2*Math.PI);ctx.fill();
+  }
+  $('cnt').innerHTML=`kept <b style="color:#3cb44b">${kept}</b> / dropped <b>${pts.length-kept}</b>`;
+  $('st').innerHTML=`kernel ${k}px → boundary inflation ≈ <b>${(k-1)/2}</b>px. As the free region shrinks, points near the boundary get dropped. (only points where map[px]==free are kept)`;
+}
+[['k','kV',v=>v],['n','nV',v=>v]].forEach(([id,lab,f])=>{const el=$(id);const s=()=>{$(lab).textContent=f(el.value);};el.addEventListener('input',()=>{s();draw();});s();});
+$('regen').addEventListener('click',()=>{genPoints(+$('n').value);draw();});
+window.addEventListener('resize',draw);
+draw();
+</script>
+</body>
+</html>
