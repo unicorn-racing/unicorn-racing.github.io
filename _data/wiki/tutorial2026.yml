@@ -30,7 +30,7 @@ groups:
       - title: "How to use Dynamic reconfigure for tuning"
         url: "todo/"
       - title: "Extract Centerline and Track boundary from map image"
-        url: "todo/"
+        url: "/posts/centerline-extraction/"
       - title: "Global Trajectory Optimization"
         url: "todo/"
       - title: "Mintime optimization"
