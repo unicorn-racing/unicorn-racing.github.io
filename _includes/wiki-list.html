@@ -7,35 +7,6 @@
 {% endcomment %}
 <ol class="wiki-list">
   {% for link in include.section.steps %}
-  {% if link.substeps %}
-  <li class="has-substeps">
-    <details class="wiki-substeps">
-      <summary>{{ link.title }}<span class="substeps-arrow">&#9654;</span></summary>
-      <ul class="wiki-sublist">
-        {% for sub in link.substeps %}
-          {% assign sub_matched = site.posts | where: "url", sub.url | first %}
-          {% if sub_matched and sub_matched.lang_ref %}
-            {% assign sub_pair = site.posts | where: "lang_ref", sub_matched.lang_ref %}
-            {% assign sub_ko = sub_pair | where_exp: "p", "p.lang == 'ko' or p.lang == nil" | first %}
-            {% assign sub_en = sub_pair | where: "lang", "en" | first %}
-            {% if sub_ko %}
-            <li data-lang="ko" data-lang-ref="{{ sub_ko.lang_ref }}">
-              <a href="{{ sub_ko.url | relative_url }}">{% if include.use_link_title %}{{ sub.title }}{% else %}{{ sub_ko.title }}{% endif %}</a>
-            </li>
-            {% endif %}
-            {% if sub_en %}
-            <li data-lang="en" data-lang-ref="{{ sub_en.lang_ref }}">
-              <a href="{{ sub_en.url | relative_url }}">{% if include.use_link_title %}{{ sub.title }}{% else %}{{ sub_en.title }}{% endif %}</a>
-            </li>
-            {% endif %}
-          {% else %}
-          <li><span class="is-disabled">{{ sub.title }}</span></li>
-          {% endif %}
-        {% endfor %}
-      </ul>
-    </details>
-  </li>
-  {% else %}
   {% assign is_todo = false %}
   {% if link.url == nil or link.url == "" or link.url == "todo/" or link.url == "todo" or link.url == "#" %}
     {% assign is_todo = true %}
@@ -71,7 +42,6 @@
   <li>
     <span class="is-disabled">{{ link.title }}</span>
   </li>
-  {% endif %}
   {% endif %}
   {% endfor %}
 </ol>

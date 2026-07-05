@@ -79,54 +79,17 @@
    display:none (hidden-lang) items don't increment the counter — numbering stays correct. */
 .wiki-ordered { counter-reset: wikinum; }
 .wiki-ordered .wiki-list { list-style: none; margin: 0 0 6px 0; padding: 0; }
-.wiki-ordered .wiki-list > li {
+.wiki-ordered .wiki-list li {
   counter-increment: wikinum;
   position: relative;
   padding: 6px 0 6px 2.6em;
 }
-.wiki-ordered .wiki-list > li::before {
+.wiki-ordered .wiki-list li::before {
   content: counter(wikinum) ".";
   position: absolute;
   left: 0.2em;
   top: 6px;
   min-width: 2em;
-  color: var(--text-muted-color, #6c757d);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Expandable substeps (one numbered item that unfolds into sub-entries) */
-.wiki-substeps summary {
-  cursor: pointer;
-  list-style: none;
-  display: inline-block;
-}
-.wiki-substeps summary::-webkit-details-marker { display: none; }
-.wiki-substeps summary .substeps-arrow {
-  display: inline-block;
-  margin-left: 6px;
-  font-size: 0.75em;
-  color: var(--text-muted-color, #6c757d);
-  transition: transform .15s ease;
-}
-.wiki-substeps[open] summary .substeps-arrow { transform: rotate(90deg); }
-.wiki-substeps summary:hover { color: var(--link-color, #0066cc); }
-.wiki-sublist {
-  list-style: none;
-  counter-reset: subnum;
-  margin: 2px 0 0 0;
-  padding: 0;
-}
-.wiki-sublist li {
-  counter-increment: subnum;
-  position: relative;
-  padding: 4px 0 4px 3.2em;
-}
-.wiki-sublist li::before {
-  content: counter(wikinum) "." counter(subnum);
-  position: absolute;
-  left: 0.4em;
-  top: 4px;
-  min-width: 2.4em;
   color: var(--text-muted-color, #6c757d);
   font-variant-numeric: tabular-nums;
 }

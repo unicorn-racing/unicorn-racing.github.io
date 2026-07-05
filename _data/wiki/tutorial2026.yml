@@ -61,11 +61,7 @@ groups:
   - title: "Day 2 — Real-Race (7.8)"
     steps:
       - title: "Communication Setup"
-        substeps:
-          - title: "WiFi Latency"
-            url: "/posts/wifi-latency-tuning/"
-          - title: "Fixed IP (MAC Reservation)"
-            url: "/posts/mac-based-static-ip/"
+        url: "/posts/wifi-latency-tuning/"
       - title: "ERPM Gain && Servo Gain tuning"
         url: "todo/"
       - title: "Advanced(Adaptive) wheel odometry"
