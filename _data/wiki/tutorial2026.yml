@@ -52,7 +52,7 @@ groups:
       - title: "Opponent Trajectory Prediction with Gaussian Process"
         url: "todo/"
       - title: "Static Obstacle Avoidance"
-        url: "todo/"
+        url: "/posts/static-obstacle-avoidance/"
       - title: "Dynamic Obstacle Avoidance"
         url: "todo/"
       - title: "State machine"
@@ -61,7 +61,11 @@ groups:
   - title: "Day 2 — Real-Race (7.8)"
     steps:
       - title: "Communication Setup"
-        url: "todo/"
+        substeps:
+          - title: "WiFi Latency"
+            url: "/posts/wifi-latency-tuning/"
+          - title: "Fixed IP (MAC Reservation)"
+            url: "/posts/mac-based-static-ip/"
       - title: "ERPM Gain && Servo Gain tuning"
         url: "todo/"
       - title: "Advanced(Adaptive) wheel odometry"
