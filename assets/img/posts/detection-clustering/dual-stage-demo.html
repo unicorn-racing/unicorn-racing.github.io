@@ -11,6 +11,7 @@
     --s1:#4cc2ff; --s2:#f58231; --ok:#3cb44b; --bad:#e6194B;
   }
   *{box-sizing:border-box}
+  html,body{overflow:hidden}
   body{
     margin:0; background:var(--bg); color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -25,7 +26,7 @@
   canvas{width:100%; background:#0a0d12; border-radius:8px; display:block}
   .banner{
     display:flex; align-items:center; gap:10px; margin:12px 0 8px; padding:8px 12px;
-    border-radius:8px; border:1px solid var(--line); background:var(--panel2); min-height:40px;
+    border-radius:8px; border:1px solid var(--line); background:var(--panel2); min-height:54px;
   }
   .badge{font-weight:700; font-size:12px; padding:3px 9px; border-radius:6px; white-space:nowrap}
   .badge.s1{background:rgba(76,194,255,0.16); color:var(--s1); border:1px solid var(--s1)}
@@ -212,8 +213,11 @@ steps.forEach(s=>{ pointColorIdx[s.i]=s.colorIdx; pointLink[s.i]=s.linkIdx; });
 function setupCanvas(){
   const dpr=window.devicePixelRatio||1;
   const cssW=cv.clientWidth||900, cssH=Math.round(cssW*0.62);
-  cv.style.height=cssH+'px';
-  cv.width=Math.round(cssW*dpr); cv.height=Math.round(cssH*dpr);
+  const W=Math.round(cssW*dpr), H=Math.round(cssH*dpr);
+  if(cv.width!==W || cv.height!==H){
+    cv.style.height=cssH+'px';
+    cv.width=W; cv.height=H;
+  }
   const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   return {ctx,cssW,cssH};
 }
