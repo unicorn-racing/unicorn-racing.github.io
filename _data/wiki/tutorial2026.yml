@@ -34,7 +34,7 @@ groups:
       - title: "Global Trajectory Optimization"
         url: "/posts/global-trajectory-optimization/"
       - title: "Mintime optimization"
-        url: "todo/"
+        url: "/posts/mintime-optimization/"
       - title: "Velocity Planner"
         url: "todo/"
       - title: "Frenet Coordinate"
