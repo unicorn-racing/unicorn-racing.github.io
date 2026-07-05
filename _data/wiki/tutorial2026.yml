@@ -71,7 +71,7 @@ groups:
       - title: "Localization - Overview"
         url: "/posts/localization-overview/"
       - title: "Localization - Mapping"
-        url: "todo/"
+        url: "/posts/occupancy-grid-mapping/"
       - title: "Localization - Particle filter (Motion model)"
         url: "/posts/pf-motion-model/"
       - title: "Localization - Particle filter (Measurement model)"
