@@ -67,7 +67,7 @@ groups:
       - title: "Advanced(Adaptive) wheel odometry"
         url: "todo/"
       - title: "TF Configuration"
-        url: "todo/"
+        url: "/posts/tf-configuration/"
       - title: "Localization - Overview"
         url: "/posts/localization-overview/"
       - title: "Localization - Mapping"
