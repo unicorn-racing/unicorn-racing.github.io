@@ -36,7 +36,7 @@ groups:
       - title: "Mintime optimization"
         url: "/posts/mintime-optimization/"
       - title: "Velocity Planner"
-        url: "todo/"
+        url: "/posts/velocity-planning/"
       - title: "Frenet Coordinate"
         url: "/posts/frenet-coordinate/"
       - title: "Advanced Pure Pursuit: From Theory to Tuning"
