@@ -32,7 +32,7 @@ groups:
       - title: "Extract Centerline and Track boundary from map image"
         url: "/posts/centerline-extraction/"
       - title: "Global Trajectory Optimization"
-        url: "todo/"
+        url: "/posts/global-trajectory-optimization/"
       - title: "Mintime optimization"
         url: "todo/"
       - title: "Velocity Planner"
