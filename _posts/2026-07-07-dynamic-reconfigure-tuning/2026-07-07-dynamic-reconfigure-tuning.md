@@ -4,6 +4,8 @@ author: ukjin-choi
 date: 2026-07-07 00:30:00 +0900
 categories: [racing stack, environment]
 tags: [simulation, rqt, dynamic-reconfigure, tuning]
+image:
+  path: /assets/img/posts/dynamic-reconfigure-tuning/hero-tuning.jpg
 lang: ko
 lang_ref: dynamic-reconfigure-tuning
 ---
