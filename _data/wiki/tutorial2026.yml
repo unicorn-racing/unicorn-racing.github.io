@@ -40,7 +40,7 @@ groups:
       - title: "Frenet Coordinate"
         url: "/posts/frenet-coordinate/"
       - title: "Advanced Pure Pursuit: From Theory to Tuning"
-        url: "todo/"
+        url: "/posts/advanced-pure-pursuit/"
       - title: "Detection-Clustering"
         url: "/posts/detection-clustering/"
       - title: "Detection-Feature Extraction"
