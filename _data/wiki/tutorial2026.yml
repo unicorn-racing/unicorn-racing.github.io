@@ -22,7 +22,7 @@ groups:
   - title: "Day 1 — Simulation (7.7)"
     steps:
       - title: "Basic Simulator Usage"
-        url: "todo/"
+        url: "/posts/basic-simulator-usage/"
       - title: "Using the Pitwall Panel in the Simulator"
         url: "todo/"
       - title: "Using Pitwall Telemetry"
