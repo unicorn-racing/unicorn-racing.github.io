@@ -83,6 +83,18 @@ $$
 
 리샘플링을 거치면 살아남은 파티클이 실제 로봇 위치 주변으로 조밀하게 군집합니다. 이때 **가장 빈번한 파티클 위치**를 고르거나, **전체 분포의 기댓값**을 계산해 로봇의 최종 추정 포즈로 확정합니다.
 
+## How to use
+
+실차에서 저장된 맵으로 particle filter localization을 시작합니다.
+
+```bash
+ros2 launch stack_master localization.launch.xml map:=<map_name> localization:=pf
+```
+
+센서·mux(low_level)와 map_server가 함께 실행되고, 파티클 필터의 위치 추정 결과는 EKF를 거쳐 `/car_state/odom`으로 발행됩니다.
+
+초기 위치는 RViz의 **2D Pose Estimate**(`/initialpose`)로 지정합니다 — 클릭한 자세 주변에 파티클을 재초기화합니다.
+
 ## 마무리
 
 측정 모델은 결국 라이다 데이터를 바탕으로 수많은 가설을 평가하고(가중치), 좋은 가설만 추려(리샘플링) 최종 정답을 도출하는 핵심 과정입니다.

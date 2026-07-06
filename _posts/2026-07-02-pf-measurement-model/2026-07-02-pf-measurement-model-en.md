@@ -83,6 +83,18 @@ Once weights are computed, perform **resampling** — keep high-scoring particle
 
 After resampling, the surviving particles cluster densely around the real robot position. You then either pick the **most frequent particle position** or compute the **expectation of the whole distribution** to fix the robot's final estimated pose.
 
+## How to use
+
+Start particle filter localization on a saved map on the real car.
+
+```bash
+ros2 launch stack_master localization.launch.xml map:=<map_name> localization:=pf
+```
+
+The sensors/mux (low_level) and the map_server come up together, and the particle filter's pose estimate is published to `/car_state/odom` through the EKF.
+
+Set the initial pose with RViz's **2D Pose Estimate** (`/initialpose`) — it re-initializes the particles around the clicked pose.
+
 ## Wrap-up
 
 The measurement model is, in the end, the core process of evaluating many hypotheses from LiDAR data (weighting), distilling only the good ones (resampling), and deriving the final answer.

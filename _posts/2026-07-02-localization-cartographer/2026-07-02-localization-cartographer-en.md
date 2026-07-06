@@ -68,6 +68,18 @@ During an actual race, for many reasons the points obtained in reality can diffe
 
 Cartographer stays sufficiently stable even in an environment that differs from the saved map, because it keeps doing a bit of mapping even during localization. Whereas the Particle Filter picks the best pose given "the current scan and the given map" alone, Cartographer also considers the link between the current scan and the previous scan, as well as the link to the saved map.
 
+## How to use
+
+Start Cartographer localization on a saved map on the real car. Omitting the `localization` argument defaults to cartographer.
+
+```bash
+ros2 launch stack_master localization.launch.xml map:=<map_name>
+```
+
+It loads `<map_name>.pbstream` from `stack_master/maps/<map_name>/` and performs pure localization; the pose estimate is published as `/tracked_pose` → EKF → `/car_state/odom`.
+
+Set the initial pose with RViz's **2D Pose Estimate** — the trajectory restarts at the clicked pose.
+
 ## Wrap-up
 
 Where you can use it, Cartographer has a higher performance ceiling. However, there are many parameters not covered here, so it can be hard to respond quickly when something goes wrong. So use the provided parameter configuration files, but it's also wise to **keep a Particle Filter ready as a backup.**

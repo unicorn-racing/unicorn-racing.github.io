@@ -65,7 +65,7 @@ groups:
       - title: "ERPM Gain && Servo Gain tuning"
         url: "todo/"
       - title: "Advanced(Adaptive) wheel odometry"
-        url: "todo/"
+        url: "/posts/adaptive-wheel-odometry/"
       - title: "TF Configuration"
         url: "/posts/tf-configuration/"
       - title: "Localization - Overview"

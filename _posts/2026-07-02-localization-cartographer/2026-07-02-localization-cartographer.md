@@ -68,6 +68,18 @@ TRAJECTORY_BUILDER.pure_localization_trimmer = {
 
 Cartographer는 저장된 맵과 다른 환경에서도 충분히 안정적입니다. Localization 중에도 짧은 매핑을 계속하고 있기 때문입니다. Particle Filter가 "현재 스캔과 주어진 맵"만으로 최선의 pose를 고르는 반면, Cartographer는 현재 스캔과 이전 스캔의 연결, 그리고 저장된 맵과의 연결을 함께 고려합니다.
 
+## How to use
+
+실차에서 저장된 맵으로 Cartographer localization을 시작합니다. `localization` 인자를 생략하면 기본값이 cartographer입니다.
+
+```bash
+ros2 launch stack_master localization.launch.xml map:=<map_name>
+```
+
+`stack_master/maps/<map_name>/`의 `<map_name>.pbstream`을 불러와 pure localization을 수행하며, 위치 추정 결과는 `/tracked_pose` → EKF를 거쳐 `/car_state/odom`으로 발행됩니다.
+
+초기 위치는 RViz의 **2D Pose Estimate**로 지정합니다 — 클릭한 자세에서 trajectory가 재시작됩니다.
+
 ## 마무리
 
 사용할 수 있는 환경이라면 Cartographer가 성능의 상한이 더 높습니다. 다만 이 글에서 다루지 않은 파라미터가 매우 많아, 잘 안 되는 순간에 빠르게 대응하기 어려울 수 있습니다. 그래서 제공되는 파라미터 설정 파일을 사용하되, **백업으로 Particle Filter를 함께 준비** 해 두는 것이 좋습니다.
