@@ -1,5 +1,5 @@
 ---
-title: "Lane Change Planner: 미리 만든 차선으로 동적 장애물 추월하기"
+title: "Lane Change Planner: 차선으로 동적 장애물 추월하기"
 author: hyeongjoon-yang
 date: 2026-07-07 01:10:00 +0900
 categories: [racing stack, planning]
@@ -81,7 +81,7 @@ $$
 | 조건 | 통과 기준 |
 |---|---|
 | 회피 대상 존재 (`considered_obs`) | 위 필터를 통과한 장애물이 하나 이상 |
-| 예측 신선도 (`prediction_is_fresh`) | 최근 `pred_timeout`(0.5s) 이내에 [GP 궤적 예측]({{ site.baseurl }}/posts/gp-opponent-prediction/)이 도착 |
+| 예측 신선도 (`prediction_is_fresh`) | 최근 `pred_timeout`(0.5s) 이내에 GP 궤적 예측이 도착 |
 | 강제 추종 해제 (`force_trailing`) | GP 예측을 신뢰할 수 없을 때 켜지는 강제 추종 전환 명령이 꺼져 있음 |
 
 하나라도 만족하지 못하면 회피 경로 생성 단계까지 진행하지 않아, 발행되는 회피 경로가 없습니다. 예측이 불확실할 때 무리한 추월 경로가 나가는 것을 막는 장치입니다.

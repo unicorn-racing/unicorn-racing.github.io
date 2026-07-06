@@ -1,5 +1,5 @@
 ---
-title: "Lane Change Planner: Overtaking Dynamic Obstacles with Pre-Built Lanes"
+title: "Lane Change Planner: Overtaking Dynamic Obstacles with Lanes"
 author: hyeongjoon-yang
 date: 2026-07-07 01:10:00 +0900
 categories: [racing stack, planning]
@@ -81,7 +81,7 @@ Even with targets present, a trajectory is only generated when all of the follow
 | Condition | Pass criterion |
 |---|---|
 | Targets exist (`considered_obs`) | At least one obstacle passed the filters above |
-| Prediction freshness (`prediction_is_fresh`) | A [GP trajectory prediction]({{ site.baseurl }}/posts/gp-opponent-prediction-en/) arrived within `pred_timeout` (0.5 s) |
+| Prediction freshness (`prediction_is_fresh`) | A GP trajectory prediction arrived within `pred_timeout` (0.5 s) |
 | Forced trailing off (`force_trailing`) | The forced-trailing switch, enabled when GP predictions cannot be trusted, is off |
 
 If any one fails, the planner never reaches the path-generation stage and no avoidance path is published — a guard against reckless overtaking paths going out when the prediction is uncertain.
