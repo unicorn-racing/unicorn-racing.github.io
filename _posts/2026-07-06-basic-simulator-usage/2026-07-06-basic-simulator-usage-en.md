@@ -78,7 +78,7 @@ There are two ways to switch to autonomous mode, depending on the input device.
 - **Joy (joypad)**: switch to autonomous mode with the `RB` button.
 - **Keyboard**: `a` switches to autonomous, `h` back to manual. In manual mode you steer directly with the arrow keys.
 
-(Whether the input source is the joypad or the keyboard is selected in **Ego Control Method**.)
+(Whether the input source is the joypad or the keyboard is selected in [Ego Control Method]({{ site.baseurl }}/posts/pitwall-panel-usage-en/).)
 
 ## Wrap-up
 

@@ -24,7 +24,7 @@ groups:
       - title: "Basic Simulator Usage"
         url: "/posts/basic-simulator-usage/"
       - title: "Using the Pitwall Panel in the Simulator"
-        url: "todo/"
+        url: "/posts/pitwall-panel-usage/"
       - title: "Using Pitwall Telemetry"
         url: "todo/"
       - title: "How to use Dynamic reconfigure for tuning"
