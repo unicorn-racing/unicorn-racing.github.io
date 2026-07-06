@@ -54,7 +54,7 @@ groups:
       - title: "Dynamic Obstacle Avoidance"
         url: "/posts/lane-change-planner/"
       - title: "State machine"
-        url: "todo/"
+        url: "/posts/state-machine/"
 
   - title: "Day 2 — Real-Race (7.8)"
     steps:
