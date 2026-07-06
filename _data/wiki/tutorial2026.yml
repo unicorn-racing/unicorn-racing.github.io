@@ -28,7 +28,7 @@ groups:
       - title: "Using Pitwall Telemetry"
         url: "/posts/pitwall-telemetry/"
       - title: "How to use Dynamic reconfigure for tuning"
-        url: "todo/"
+        url: "/posts/dynamic-reconfigure-tuning/"
       - title: "Extract Centerline and Track boundary from map image"
         url: "/posts/centerline-extraction/"
       - title: "Global Trajectory Optimization"
