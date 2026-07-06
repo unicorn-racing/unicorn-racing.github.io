@@ -26,7 +26,7 @@ groups:
       - title: "Using the Pitwall Panel in the Simulator"
         url: "/posts/pitwall-panel-usage/"
       - title: "Using Pitwall Telemetry"
-        url: "todo/"
+        url: "/posts/pitwall-telemetry/"
       - title: "How to use Dynamic reconfigure for tuning"
         url: "todo/"
       - title: "Extract Centerline and Track boundary from map image"
