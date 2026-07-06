@@ -52,7 +52,7 @@ groups:
       - title: "Static Obstacle Avoidance"
         url: "/posts/static-obstacle-avoidance/"
       - title: "Dynamic Obstacle Avoidance"
-        url: "todo/"
+        url: "/posts/lane-change-planner/"
       - title: "State machine"
         url: "todo/"
 
