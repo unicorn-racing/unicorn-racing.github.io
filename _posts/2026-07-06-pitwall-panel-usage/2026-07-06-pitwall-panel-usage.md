@@ -5,7 +5,7 @@ date: 2026-07-06 23:50:00 +0900
 categories: [racing stack, environment]
 tags: [simulation, rviz, pitwall, telemetry]
 image:
-  path: /assets/img/posts/pitwall-panel-usage/pitwall-panel.png
+  path: /assets/img/posts/pitwall-panel-usage/hero-pitwall.jpg
 lang: ko
 lang_ref: pitwall-panel-usage
 ---
