@@ -85,8 +85,7 @@ Odometry의 선속도 정보 덕분에, 정면의 LiDAR 측정값이 (감지 거
 실차에서 아래 명령으로 매핑을 시작합니다. 센서와 Cartographer SLAM 스택이 함께 실행됩니다.
 
 ```bash
-ros2 launch stack_master mapping.launch.xml map:=test
-# map:=새로 만들 맵 이름
+ros2 launch stack_master mapping.launch.xml map:=<map_name>
 ```
 
 실행 후 트랙을 주행하면 아래 영상처럼 맵이 실시간으로 만들어집니다.
@@ -95,4 +94,4 @@ ros2 launch stack_master mapping.launch.xml map:=test
   <source src="{{ site.baseurl }}/assets/img/posts/occupancy-grid-mapping/mapping-carto.mp4" type="video/mp4">
 </video>
 
-매핑이 끝났으면 RViz에서 **2D Goal Pose**를 아무 곳에나 긁어주세요. SLAM이 종료되면서 `test.pbstream`, `test.png`, `test.yaml` 세 파일이 `~/unicorn_ws/src/unicorn-racing-stack/stack_master/maps/` 아래에 자동으로 저장됩니다.
+매핑이 끝났으면 RViz에서 **2D Goal Pose**를 아무 곳에나 긁어주세요. SLAM이 종료되면서 `<map_name>.pbstream`, `<map_name>.png`, `<map_name>.yaml` 세 파일이 `~/unicorn_ws/src/unicorn-racing-stack/stack_master/maps/` 아래에 자동으로 저장됩니다.

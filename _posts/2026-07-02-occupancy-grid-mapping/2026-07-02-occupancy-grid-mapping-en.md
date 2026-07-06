@@ -85,8 +85,7 @@ Building a good map takes not only an understanding of the sensor data but also 
 Start mapping on the real car with the command below. It brings up the sensors and the Cartographer SLAM stack together.
 
 ```bash
-ros2 launch stack_master mapping.launch.xml map:=test
-# map:=name of the new map
+ros2 launch stack_master mapping.launch.xml map:=<map_name>
 ```
 
 Drive around the track after launching, and the map is built in real time as shown in the video below.
@@ -95,4 +94,4 @@ Drive around the track after launching, and the map is built in real time as sho
   <source src="{{ site.baseurl }}/assets/img/posts/occupancy-grid-mapping/mapping-carto.mp4" type="video/mp4">
 </video>
 
-Once mapping is done, drag a **2D Goal Pose** anywhere in RViz. SLAM finishes, and the three files `test.pbstream`, `test.png`, and `test.yaml` are saved automatically under `~/unicorn_ws/src/unicorn-racing-stack/stack_master/maps/`.
+Once mapping is done, drag a **2D Goal Pose** anywhere in RViz. SLAM finishes, and the three files `<map_name>.pbstream`, `<map_name>.png`, and `<map_name>.yaml` are saved automatically under `~/unicorn_ws/src/unicorn-racing-stack/stack_master/maps/`.
