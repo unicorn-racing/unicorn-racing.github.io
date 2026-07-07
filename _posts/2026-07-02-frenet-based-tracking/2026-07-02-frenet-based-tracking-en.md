@@ -47,10 +47,6 @@ Tracking stitches consecutive frames to produce:
 > That is, tracking's output is a **meaningful state** like "**object #5 is dynamic (an opponent), at s=42 m, d=0.3 m, approaching at 3.1 m/s longitudinally**."
 {: .prompt-tip }
 
-In the demo below, you can interact with how an opponent is tracked on the Frenet frame — repeating predict → update while keeping the ID and estimating velocity.
-
-<iframe src="{{ site.baseurl }}/assets/img/posts/frenet-based-tracking/frenet_tracker.html" title="Frenet KF opponent tracker demo" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
-
 ## 3. The Full Pipeline at a Glance
 
 ![Opponent Estimation pipeline — Detection → Classification → EKF → Obstacles](/assets/img/posts/frenet-based-tracking/pipeline.png)
@@ -143,6 +139,10 @@ z = [ s_meas,  vs(=Δs·rate, seam-corrected),  d_meas,  vd(=Δd·rate) ]
 ```
 
 Absurd velocities (vs outside −1–8 m/s) are treated as spikes; the filter is re-initialized to prevent divergence.
+
+In the demo below, you can interact with how an opponent is tracked on the Frenet frame — repeating predict → update while keeping the ID and estimating velocity.
+
+<iframe src="{{ site.baseurl }}/assets/img/posts/frenet-based-tracking/frenet_tracker.html" title="Frenet KF opponent tracker demo" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
 
 ### 5.3 Static / Dynamic Classification (Voting)
 

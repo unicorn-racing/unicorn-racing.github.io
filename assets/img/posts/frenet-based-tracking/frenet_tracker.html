@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Frenet KF Opponent Tracker (multi_tracking.py)</title>
 <style>
-  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3550; --text:#e6edf3; --muted:#8b98a5; --accent:#4cc2ff; }
+  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3550; --text:#e6edf3; --muted:#8b98a5; --accent:#4cc2ff; --warn:#f58231; }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.4}
   header{padding:16px 20px 8px;border-bottom:1px solid var(--line)}
   header h1{margin:0 0 4px;font-size:18px;font-weight:600}
   header p{margin:0;color:var(--muted);font-size:12px}
+  header p b{color:var(--text)} header p i{color:var(--accent);font-style:normal}
   .wrap{padding:16px 20px 40px;max-width:1100px;margin:0 auto}
   .globals{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+  .presets{margin-top:-8px}
   .ctrl{display:flex;flex-direction:column;gap:3px;min-width:130px}
   .ctrl label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
   .ctrl label b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
@@ -32,18 +34,25 @@
 <body>
 <header>
   <h1>Frenet KF Opponent Tracker — multi_tracking.py</h1>
-  <p>Constant-velocity (CV) KF on the state <code>[s, v<sub>s</sub>, d, v<sub>d</sub>]</code>. <b>Turn LoS off</b> and measurements stop — the prediction then uses the control input to coast toward the <b>racing-line target speed</b> and pull <b>d→0</b>.</p>
+  <p><b>The more uncertain the measurement, the more R tuning dominates.</b> <i>σ_true</i> is the real sensor noise (used to generate measurements); <i>R_assumed</i> is what the filter <b>believes</b> the noise is (used in the update) — the two are independent. Set R too small (over-confident) and the estimate chases measurement noise; too large (under-confident) and it is smooth but <b>lags</b> the truth. Watch the <b>RMSE</b> below for the cost. <b>Turn LoS off</b> and measurements stop — the prediction then coasts toward the racing-line target speed via the control input.</p>
 </header>
 <div class="wrap">
   <div class="globals">
     <div class="ctrl chk"><input type="checkbox" id="los" checked><label for="los" style="color:var(--text)">👁 LoS (opponent visible)</label></div>
-    <div class="ctrl"><label>meas noise σ <b id="mnV">0.06</b></label><input type="range" id="mn" min="0" max="0.2" step="0.01" value="0.06"></div>
-    <div class="ctrl"><label>process var <b id="qV">0.20</b></label><input type="range" id="q" min="0.01" max="2" step="0.01" value="0.2"></div>
+    <div class="ctrl"><label>σ<sub>true</sub> sensor <b id="sigV">0.08</b></label><input type="range" id="sig" min="0" max="0.3" step="0.01" value="0.08"></div>
+    <div class="ctrl"><label>R<sub>assumed</sub> filter <b id="raV">0.080</b></label><input type="range" id="ra" min="0.005" max="0.5" step="0.005" value="0.08"></div>
+    <div class="ctrl"><label>process var q <b id="qV">0.20</b></label><input type="range" id="q" min="0.01" max="2" step="0.01" value="0.2"></div>
     <div class="ctrl"><label>target v<sub>s</sub> <b id="vtV">0.55</b></label><input type="range" id="vt" min="0" max="1.2" step="0.05" value="0.55"></div>
     <div class="ctrl"><label>P<sub>vs</sub> <b id="pvsV">0.30</b></label><input type="range" id="pvs" min="0" max="1" step="0.02" value="0.3"></div>
     <div class="ctrl"><label>P<sub>d</sub> <b id="pdV">0.05</b></label><input type="range" id="pd" min="0" max="0.4" step="0.01" value="0.05"></div>
     <div class="ctrl"><label>P<sub>vd</sub> <b id="pvdV">0.20</b></label><input type="range" id="pvd" min="0" max="1" step="0.02" value="0.2"></div>
-    <button id="reset">↺ reset</button>
+  </div>
+  <div class="globals presets">
+    <span style="color:var(--muted);font-size:11px">R-tuning presets (relative to current σ<sub>true</sub>):</span>
+    <button id="pOver">over-confident R↓ · chases noise</button>
+    <button id="pMatch">matched R≈σ</button>
+    <button id="pUnder">under-confident R↑ · lag / over-smooth</button>
+    <button id="reset" style="margin-left:auto">↺ reset</button>
   </div>
   <div class="panel">
     <canvas id="cv"></canvas>
@@ -52,7 +61,7 @@
   <div class="legend">
     <span><span class="sw" style="background:#2a3550"></span>track / racing line</span>
     <span><span class="sw" style="background:#3cb44b"></span>opponent TRUE</span>
-    <span><span class="sw" style="background:#8b98a5"></span>measurement (only in LoS)</span>
+    <span><span class="sw" style="background:#8b98a5"></span>measurement (σ<sub>true</sub>, only in LoS)</span>
     <span><span class="sw" style="background:#4cc2ff"></span>KF estimate (+covariance)</span>
     <span><span class="sw" style="background:#f58231"></span>ego</span>
   </div>
@@ -64,6 +73,8 @@ const TL=2*Math.PI;                    // "track length" in param units (s == t)
 const A=6, B=3.4, HW=0.75, cx=0, cy=0; // ellipse centerline + half-width
 
 function norm(x){ x=((x%TL)+TL)%TL; if(x>TL/2)x-=TL; return x; }
+// standard-normal sample (Box-Muller) — true sensor noise is Gaussian
+function gaussran(){ let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 // centerline + normal at param s
 function center(s){ return [cx+A*Math.cos(s), cy+B*Math.sin(s)]; }
 function normal(s){ const tx=-A*Math.sin(s),ty=B*Math.cos(s),n=Math.hypot(tx,ty); return [ty/n,-tx/n]; }
@@ -91,10 +102,11 @@ function minv(Aa){ // Gauss-Jordan
 
 // ---- state ----
 let dt=0.05;
-let tTrue, dTrue, egoT, x, P, initialized, prevMeas;
+let tTrue, dTrue, egoT, x, P, initialized, prevMeas, errWin, lastK;
 function reset(){
   tTrue=0; dTrue=0; egoT=-0.9;
   x=[0,0,0,0]; P=ident().map(r=>r.map(v=>v*0.5)); initialized=false; prevMeas=null;
+  errWin=[]; lastK=0;
 }
 reset();
 
@@ -105,18 +117,17 @@ function Qmat(q){ // discrete white noise per (pos,vel) block
 }
 
 function step(){
-  const los=$('los').checked, mn=+$('mn').value, q=+$('q').value, vt=+$('vt').value;
+  const los=$('los').checked, sig=+$('sig').value, Ra=+$('ra').value, q=+$('q').value, vt=+$('vt').value;
   const Pvs=+$('pvs').value, Pd=+$('pd').value, Pvd=+$('pvd').value;
 
   // --- ground truth advances ---
   tTrue=norm(tTrue+0.55*dt); dTrue=0.45*Math.sin(tTrue*2+0.6);
   egoT=norm(egoT+0.5*dt);
 
-  // --- measurement (only in LoS) ---
+  // --- measurement (only in LoS) — corrupted by the TRUE sensor noise sig ---
   let meas=null;
   if(los){
-    const s=tTrue+ (Math.random()*2-1)*mn, d=dTrue+(Math.random()*2-1)*mn;
-    meas={s,d};
+    meas={ s: tTrue + gaussran()*sig, d: dTrue + gaussran()*sig };
   }
 
   // --- KF predict ---
@@ -133,22 +144,28 @@ function step(){
   }
 
   // --- KF update (H = I; only when measured) ---
+  // Filter TRUSTS the measurement at the level Ra it BELIEVES — independent of
+  // the real noise sig. Mismatch here is the whole point of the demo.
+  let Kgain=null;
   if(meas){
     if(!initialized){
       x=[meas.s, vt, meas.d, 0]; P=ident().map(r=>r.map(v=>v*0.3)); initialized=true; prevMeas=meas;
     } else {
       const vs=norm(meas.s-prevMeas.s)/dt, vd=(meas.d-prevMeas.d)/dt;
       const z=[meas.s, vs, meas.d, vd];
-      const R=zeros(); R[0][0]=mn*mn+1e-3; R[1][1]=0.4; R[2][2]=mn*mn+1e-3; R[3][3]=0.4;
+      // position trust = Ra^2; velocity trust propagates Ra through the finite diff (~Ra/dt)
+      const rp=Ra*Ra+1e-4, rv=(Ra/dt)*(Ra/dt)+1e-3;
+      const R=zeros(); R[0][0]=rp; R[1][1]=rv; R[2][2]=rp; R[3][3]=rv;
       const y=[norm(z[0]-x[0]), z[1]-x[1], z[2]-x[2], z[3]-x[3]];
       const S=madd(P,R), K=mmul(P,minv(S));
       x=x.map((xi,i)=>xi+ (K[i][0]*y[0]+K[i][1]*y[1]+K[i][2]*y[2]+K[i][3]*y[3]));
       x[0]=norm(x[0]);
       P=mmul(msub(ident(),K),P);
       prevMeas=meas;
+      Kgain=K[0][0]; // position Kalman gain — high = trusts measurement
     }
   }
-  draw(meas,los);
+  draw(meas,los,Kgain);
 }
 
 function setup(cv){
@@ -159,7 +176,8 @@ function setup(cv){
 function TF(cssW,cssH){const xmin=-8,xmax=8,ymin=-5,ymax=5,sc=Math.min(cssW/(xmax-xmin),cssH/(ymax-ymin))*0.96;
   return {X:x=>cssW/2+sc*x,Y:y=>cssH/2-sc*y,sc};}
 
-function draw(meas,los){
+function draw(meas,los,Kgain){
+  if(Kgain!=null) lastK=Kgain;
   const cv=$('cv'),{ctx,cssW,cssH}=setup(cv),T=TF(cssW,cssH);
   ctx.clearRect(0,0,cssW,cssH);
   // boundaries + racing line
@@ -180,27 +198,53 @@ function draw(meas,los){
   if(meas){const mp=frenet2xy(meas.s,meas.d);ctx.fillStyle='#8b98a5';ctx.beginPath();ctx.arc(T.X(mp[0]),T.Y(mp[1]),3,0,2*Math.PI);ctx.fill();}
 
   // estimate + covariance ellipse
+  let err=0, rmse=0;
   if(initialized){
     const ep2=frenet2xy(x[0],x[2]);
     // approx cartesian covariance: tangent scale |dC/ds|, normal is unit
     const dtan=Math.hypot(-A*Math.sin(x[0]),B*Math.cos(x[0]));
     const rs=Math.min(2.5,2*Math.sqrt(Math.max(P[0][0],0))*dtan), rd=Math.min(2.5,2*Math.sqrt(Math.max(P[2][2],0)));
-    const nrm=normal(x[0]),tanv=[-(-A*Math.sin(x[0])),0]; // orientation via normal only (approx)
+    const nrm=normal(x[0]);
     const ang=Math.atan2(nrm[1],nrm[0]);
     ctx.save();ctx.translate(T.X(ep2[0]),T.Y(ep2[1]));ctx.rotate(-ang);
     ctx.strokeStyle='rgba(76,194,255,0.5)';ctx.lineWidth=1.3;ctx.beginPath();
     ctx.ellipse(0,0,Math.max(rd*T.sc,2),Math.max(rs*T.sc,2),0,0,2*Math.PI);ctx.stroke();ctx.restore();
     ctx.fillStyle='#4cc2ff';ctx.beginPath();ctx.arc(T.X(ep2[0]),T.Y(ep2[1]),4.5,0,2*Math.PI);ctx.fill();
+
+    err=Math.hypot(tp[0]-ep2[0], tp[1]-ep2[1]);
+    errWin.push(err); if(errWin.length>120) errWin.shift();       // ~6 s window
+    rmse=Math.sqrt(errWin.reduce((a,e)=>a+e*e,0)/errWin.length);
   }
 
-  const err= initialized? Math.hypot(...frenet2xy(tTrue,dTrue).map((v,i)=>v-frenet2xy(x[0],x[2])[i])) : 0;
-  $('st').innerHTML = (los?'<b style="color:#3cb44b">MEASURING (LoS)</b>':'<b style="color:#f58231">COASTING (no LoS → non-LoS control)</b>')
-    + ` · est v<sub>s</sub>=<b>${initialized?x[1].toFixed(2):'–'}</b> (target ${(+$('vt').value).toFixed(2)}) · est d=<b>${initialized?x[2].toFixed(2):'–'}</b>`
-    + ` · pos err=<b>${err.toFixed(2)}</b> m`;
+  // K interpretation hint
+  let ktag='';
+  if(initialized){
+    if(lastK>0.75) ktag=' <span style="color:var(--warn)">(over-trust &rarr; chases noise)</span>';
+    else if(lastK<0.2) ktag=' <span style="color:var(--warn)">(under-trust &rarr; lag / over-smooth)</span>';
+    else ktag=' <span style="color:#3cb44b">(balanced)</span>';
+  }
+  $('st').innerHTML =
+      (los?'<b style="color:#3cb44b">MEASURING (LoS)</b>':'<b style="color:#f58231">COASTING (no LoS → control-input prior)</b>')
+    + ` · K<sub>s</sub>=<b>${lastK.toFixed(2)}</b>${ktag}`
+    + ` · est v<sub>s</sub>=<b>${initialized?x[1].toFixed(2):'–'}</b> (target ${(+$('vt').value).toFixed(2)})`
+    + ` · est d=<b>${initialized?x[2].toFixed(2):'–'}</b>`
+    + ` · err=<b>${err.toFixed(2)}</b> m`
+    + ` · <b style="color:var(--accent)">RMSE=${rmse.toFixed(3)} m</b>`;
 }
 
-[['mn','mnV',2],['q','qV',2],['vt','vtV',2],['pvs','pvsV',2],['pd','pdV',2],['pvd','pvdV',2]]
+// slider live-value labels
+[['sig','sigV',2],['ra','raV',3],['q','qV',2],['vt','vtV',2],['pvs','pvsV',2],['pd','pdV',2],['pvd','pvdV',2]]
  .forEach(([id,lab,dp])=>{const el=$(id),s=()=>{$(lab).textContent=(+el.value).toFixed(dp);};el.addEventListener('input',s);s();});
+
+// R-tuning presets — set R_assumed relative to the CURRENT true sensor noise
+function setRa(val){
+  val=Math.max(0.005,Math.min(0.5,val));
+  $('ra').value=val; $('raV').textContent=(+$('ra').value).toFixed(3);
+  errWin=[];  // clear the RMSE window so the new tuning shows quickly
+}
+$('pOver').addEventListener('click', ()=>setRa((+$('sig').value)*0.12));
+$('pMatch').addEventListener('click',()=>setRa(Math.max(0.02,+$('sig').value)));
+$('pUnder').addEventListener('click',()=>setRa((+$('sig').value)*6));
 $('reset').addEventListener('click',reset);
 
 setInterval(step, dt*1000);

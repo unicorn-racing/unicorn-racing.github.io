@@ -47,10 +47,6 @@ Tracking은 연속된 프레임을 이어붙여 다음을 만듭니다.
 > 즉 tracking의 산출물은 "**5번 물체는 동적(상대 차)이고, s=42m d=0.3m에 있으며 종방향 3.1m/s로 다가온다**" 같은 **의미 있는 상태**입니다.
 {: .prompt-tip }
 
-아래 데모에서 상대 차가 Frenet 위에서 어떻게 추적되는지 — 예측→갱신을 반복하며 ID를 유지하고 속도를 추정하는 과정 — 을 직접 조작해볼 수 있습니다.
-
-<iframe src="{{ site.baseurl }}/assets/img/posts/frenet-based-tracking/frenet_tracker.html" title="Frenet KF opponent tracker 데모" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
-
 ## 3. 전체 파이프라인 한눈에 보기
 
 ![Opponent Estimation 파이프라인 — Detection → Classification → EKF → Obstacles](/assets/img/posts/frenet-based-tracking/pipeline.png)
@@ -143,6 +139,10 @@ z = [ s_meas,  vs(=Δs·rate, seam 보정),  d_meas,  vd(=Δd·rate) ]
 ```
 
 말도 안 되는 속도(vs가 −1~8 m/s 밖)는 튐으로 보고 필터를 재초기화해 발산을 막습니다.
+
+아래 데모에서 상대 차가 Frenet 위에서 어떻게 추적되는지 — 예측→갱신을 반복하며 ID를 유지하고 속도를 추정하는 과정 — 을 직접 조작해볼 수 있습니다.
+
+<iframe src="{{ site.baseurl }}/assets/img/posts/frenet-based-tracking/frenet_tracker.html" title="Frenet KF opponent tracker 데모" loading="lazy" style="width:100%;height:640px;border:1px solid #2a3550;border-radius:8px;"></iframe>
 
 ### 5.3 정적 / 동적 분류 (투표 방식)
 
