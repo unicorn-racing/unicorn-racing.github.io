@@ -94,11 +94,13 @@ hangyo-cho:
   image: /assets/img/team/hangyo-cho.png
   type: member
 
-# heedo-kim:
-#   name: Heedo Kim
-#   korean_name: 김희도
-#   role: Graduate Student
-#   type: member
+heedo-kim:
+  name: Heedo Kim
+  korean_name: 김희도
+  role: Alumni
+  course: Alumni
+  image: /assets/img/team/heedo-kim.jpg
+  type: alumni
 
 youngim-nam:
   name: Youngim Nam
@@ -116,6 +118,15 @@ gaeun-lee:
   course: Master
   email: nueag2@unist.ac.kr
   image: /assets/img/team/gaeun-lee.png
+  type: member
+
+sanghun-lee-2026:
+  name: Sanghun Lee
+  korean_name: 이상훈
+  role: Master Student
+  course: Master
+  email: lees@unist.ac.kr
+  image: /assets/img/team/sanghun-lee-2026.jpg
   type: member
 
 hojin-lee:

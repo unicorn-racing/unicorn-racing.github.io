@@ -2,6 +2,23 @@
 # members 의 key 는 _data/people.yml 의 key 와 일치해야 합니다.
 # 최신 대회가 위에 오도록 정렬합니다.
 
+- name: "2026 ICRA RoboRacer (27th Autonomous Grand Prix)"
+  year: 2026
+  result: "1st Place"
+  members:
+    - hyeongjoon-yang
+    - inyoung-choi
+    - hangyo-cho
+    - heedo-kim
+
+- name: "2026 PNU Roboracer"
+  year: 2026
+  result: "2nd Place"
+  members:
+    - hyeongjoon-yang
+    - sanghun-lee-2026
+    - gaeun-lee
+
 - name: "2025 ICCAS Korea Championship"
   year: 2025
   result: "1st Place"
