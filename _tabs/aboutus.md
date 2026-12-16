@@ -39,7 +39,7 @@ permalink: /aboutus/
 <div style="margin: 30px 0;">
   <h2>Competition Management</h2>
   <ul>
-    <li>2026 IFAC Roboracer Grand Prix, Busan, Korea (upcoming)</li>
+    <li><a href="https://2026ifac-roboracer.com/en/results.html">2026 IFAC RoboRacer Grand Prix, Busan, Korea</a></li>
     <li>2026 Roboracer PNU-HYUNSONG Championship, Busan, Korea</li>
     <li>2025 4th Korea Championship, Incheon, Korea</li>
     <li>2024 3rd Korea Championship, Jeju, Korea</li>
@@ -82,6 +82,7 @@ permalink: /aboutus/
 - [shineejoon@unist.ac.kr](mailto:shineejoon@unist.ac.kr)
 
 ### LinkedIn
+- [UNICORN Racing](https://www.linkedin.com/company/unicorn-racing/)
 - [Jeongsang Ryu](https://www.linkedin.com/in/jeongsang-ryu-b0b629310/)
 - [Yunho Lee](https://www.linkedin.com/in/yunho-lee-a5317836a/)
 
