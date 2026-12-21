@@ -4,16 +4,18 @@
 
 - name: "2026 ICRA RoboRacer (27th Autonomous Grand Prix)"
   year: 2026
-  result: "1st Place"
+  result: "Master Cup 1st Place"
+  post: "/posts/2026-icra-roboracer-master-cup/"
   members:
     - hyeongjoon-yang
     - inyoung-choi
     - hangyo-cho
     - heedo-kim
 
-- name: "2026 PNU Roboracer"
+- name: "2026 RoboRacer PNU-HYUNSONG Championship"
   year: 2026
   result: "2nd Place"
+  post: "/posts/2026-pnu-hyunsong-championship/"
   members:
     - hyeongjoon-yang
     - sanghun-lee-2026
