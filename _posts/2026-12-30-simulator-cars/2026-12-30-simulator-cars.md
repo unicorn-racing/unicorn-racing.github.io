@@ -14,6 +14,7 @@ lang_ref: simulator-cars
 
 <style>
 article header .preview-img,article header .img-link{display:none}
+@media(max-width:849px){.cs{scroll-margin-top:3.5rem}}
 .cs{background:#070910;border-radius:12px;overflow:hidden;color:#fff;margin:1rem 0}
 .cs .car{position:relative;border-bottom:1px solid #1b2233}
 .cs .car[hidden]{display:none}
@@ -53,25 +54,25 @@ article header .preview-img,article header .img-link{display:none}
 <span class="state"></span><span class="tip">끌어서 돌리기</span>
 <div class="zoom"><button type="button" aria-label="확대">+</button><button type="button" aria-label="축소">−</button></div>
 </div>
-<div class="car" id="srx8-gte-r" data-name="SRX8 GTE-R">
+<div class="car" data-id="srx8-gte-r" data-name="SRX8 GTE-R">
 <div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>휠베이스 324 mm</span><span>2D 라이다</span><span>IMU</span></div><p>Serpent SRX8 GTE-R 섀시에 컴퓨터, 2D 라이다, IMU를 올린 차입니다. 처음 시작할 때 좋습니다.</p></div>
 </div>
-<div class="car" id="slash-carbon" data-name="SLASH CARBON">
+<div class="car" data-id="slash-carbon" data-name="SLASH CARBON">
 <div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>카본 판</span><span>2D 라이다</span></div><p>Traxxas Slash를 카본 판 위에 다시 만든 차입니다.</p></div>
 </div>
-<div class="car" id="srx8-gte" data-name="SRX8 GTE">
+<div class="car" data-id="srx8-gte" data-name="SRX8 GTE">
 <div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>2D 라이다</span><span>Mid-360 3D 라이다</span></div><p>위에 3D 라이다를 얹은 SRX8입니다.</p></div>
 </div>
-<div class="car" id="slash-4x4" data-name="SLASH 4X4">
+<div class="car" data-id="slash-4x4" data-name="SLASH 4X4">
 <div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>순정 섀시</span></div><p>순정 섀시를 그대로 쓰는 Traxxas Slash 4x4입니다.</p></div>
 </div>
-<div class="car" id="fiesta" data-name="FIESTA">
+<div class="car" data-id="fiesta" data-name="FIESTA">
 <div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>휠베이스 324 mm</span><span>상판</span></div><p>Traxxas Fiesta 랠리카에 컴퓨터와 센서를 올릴 상판을 단 차입니다.</p></div>
 </div>
-<div class="car" id="hama" data-name="HAMA">
+<div class="car" data-id="hama" data-name="HAMA">
 <div class="info"><div class="name">HAMA<span class="kind">오프로드</span></div><div class="chips"><span>휠베이스 560 mm</span><span>라이다</span><span>카메라</span></div><p>RoboRacer 차가 아닌, 더 큰 오프로드 차입니다.</p></div>
 </div>
-<div class="car" id="f1" data-name="F1">
+<div class="car" data-id="f1" data-name="F1">
 <div class="info"><div class="name">F1<span class="kind">실제 크기</span></div><div class="chips"><span>휠베이스 3.4 m</span></div><p>직접 디자인한 실제 크기의 포뮬러 카입니다.</p></div>
 </div>
 <div class="pick">

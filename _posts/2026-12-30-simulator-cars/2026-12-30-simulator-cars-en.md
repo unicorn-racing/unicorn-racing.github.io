@@ -14,6 +14,7 @@ These are the seven cars we have modelled so far for our simulators. Pick one be
 
 <style>
 article header .preview-img,article header .img-link{display:none}
+@media(max-width:849px){.cs{scroll-margin-top:3.5rem}}
 .cs{background:#070910;border-radius:12px;overflow:hidden;color:#fff;margin:1rem 0}
 .cs .car{position:relative;border-bottom:1px solid #1b2233}
 .cs .car[hidden]{display:none}
@@ -53,25 +54,25 @@ article header .preview-img,article header .img-link{display:none}
 <span class="state"></span><span class="tip">drag to turn</span>
 <div class="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>
 </div>
-<div class="car" id="srx8-gte-r" data-name="SRX8 GTE-R">
+<div class="car" data-id="srx8-gte-r" data-name="SRX8 GTE-R">
 <div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>324 mm wheelbase</span><span>2D LiDAR</span><span>IMU</span></div><p>A Serpent SRX8 GTE-R chassis with a computer, a 2D LiDAR and an IMU. The car to start with.</p></div>
 </div>
-<div class="car" id="slash-carbon" data-name="SLASH CARBON">
+<div class="car" data-id="slash-carbon" data-name="SLASH CARBON">
 <div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>carbon plate</span><span>2D LiDAR</span></div><p>A Traxxas Slash rebuilt on a carbon plate.</p></div>
 </div>
-<div class="car" id="srx8-gte" data-name="SRX8 GTE">
+<div class="car" data-id="srx8-gte" data-name="SRX8 GTE">
 <div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>2D LiDAR</span><span>Mid-360 3D LiDAR</span></div><p>The SRX8 with a 3D LiDAR on top.</p></div>
 </div>
-<div class="car" id="slash-4x4" data-name="SLASH 4X4">
+<div class="car" data-id="slash-4x4" data-name="SLASH 4X4">
 <div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>stock chassis</span></div><p>The Traxxas Slash 4x4 on its stock chassis.</p></div>
 </div>
-<div class="car" id="fiesta" data-name="FIESTA">
+<div class="car" data-id="fiesta" data-name="FIESTA">
 <div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>324 mm wheelbase</span><span>top plate</span></div><p>The Traxxas Fiesta rally car with a plate on top for the computer and sensors.</p></div>
 </div>
-<div class="car" id="hama" data-name="HAMA">
+<div class="car" data-id="hama" data-name="HAMA">
 <div class="info"><div class="name">HAMA<span class="kind">Off-road</span></div><div class="chips"><span>560 mm wheelbase</span><span>LiDAR</span><span>camera</span></div><p>A larger off-road car, not a RoboRacer car.</p></div>
 </div>
-<div class="car" id="f1" data-name="F1">
+<div class="car" data-id="f1" data-name="F1">
 <div class="info"><div class="name">F1<span class="kind">Full size</span></div><div class="chips"><span>3.4 m wheelbase</span></div><p>A full-size formula car of our own design.</p></div>
 </div>
 <div class="pick">
