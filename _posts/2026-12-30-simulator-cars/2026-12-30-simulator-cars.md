@@ -35,7 +35,6 @@ article header .preview-img,article header .img-link{display:none}
 .cs .kind{color:#d6def0;font-size:.9rem;font-weight:600;margin-left:.6rem;font-style:normal}
 .cs .chips{margin:.45rem 0 .5rem}
 .cs .chips span{display:inline-block;font-size:.78rem;padding:.12rem .55rem;margin:0 .3rem .3rem 0;border-radius:5px;background:#262c3c;color:#c6d0e4}
-.cs .chips .run{background:#2862eb;color:#fff;font-weight:700}
 .cs .info p{margin:0;font-size:.95rem;color:#c6d0e4}
 .cs .info a{color:#8ab4ff !important}
 .cs .pick{display:none;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px}
@@ -55,25 +54,25 @@ article header .preview-img,article header .img-link{display:none}
 <div class="zoom"><button type="button" aria-label="확대">+</button><button type="button" aria-label="축소">−</button></div>
 </div>
 <div class="car" id="srx8-gte-r" data-name="SRX8 GTE-R">
-<div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span class="run">주행 가능: UR-MuJoCo</span><span>휠베이스 324 mm</span><span>2D 라이다</span><span>IMU</span></div><p>처음 시작할 때 쓰는 차입니다. <a href="https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8">UR-MuJoCo</a>에서 CPU와 GPU로 달립니다. 시뮬레이터에는 같은 차의 가벼운 메시가 들어 있습니다.</p></div>
+<div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>휠베이스 324 mm</span><span>2D 라이다</span><span>IMU</span></div><p>Serpent SRX8 GTE-R 섀시에 컴퓨터, 2D 라이다, IMU를 올린 차입니다. 처음 시작할 때 좋습니다.</p></div>
 </div>
 <div class="car" id="slash-carbon" data-name="SLASH CARBON">
-<div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span class="run">주행 가능: UR-Isaac</span><span>카본 판</span><span>2D 라이다</span></div><p>Traxxas Slash를 카본 판 위에 다시 만든 차입니다. <a href="https://github.com/unicorn-racing/ur-isaac">UR-Isaac</a>에서 달리며, 그쪽에는 아직 이전 메시가 들어 있습니다.</p></div>
+<div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>카본 판</span><span>2D 라이다</span></div><p>Traxxas Slash를 카본 판 위에 다시 만든 차입니다.</p></div>
 </div>
 <div class="car" id="srx8-gte" data-name="SRX8 GTE">
-<div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D 모델</span><span>2D 라이다</span><span>Mid-360 3D 라이다</span></div><p>위에 3D 라이다를 얹은 SRX8입니다. 맨 처음 판인 UNICORN_5는 <a href="https://github.com/unicorn-racing/ur-isaac">UR-Isaac</a>에서 달리고, 새로 만든 이 모델은 아직 3D 모델만 있습니다.</p></div>
+<div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>2D 라이다</span><span>Mid-360 3D 라이다</span></div><p>위에 3D 라이다를 얹은 SRX8입니다.</p></div>
 </div>
 <div class="car" id="slash-4x4" data-name="SLASH 4X4">
-<div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D 모델</span><span>순정 섀시</span></div><p>순정 섀시를 그대로 쓰는 Traxxas Slash 4x4입니다. 아직 3D 모델만 있습니다.</p></div>
+<div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>순정 섀시</span></div><p>순정 섀시를 그대로 쓰는 Traxxas Slash 4x4입니다.</p></div>
 </div>
 <div class="car" id="fiesta" data-name="FIESTA">
-<div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D 모델</span><span>휠베이스 324 mm</span><span>상판</span></div><p>Traxxas Fiesta 랠리카에 컴퓨터와 센서를 올릴 상판을 단 차입니다. 아직 3D 모델만 있습니다.</p></div>
+<div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>휠베이스 324 mm</span><span>상판</span></div><p>Traxxas Fiesta 랠리카에 컴퓨터와 센서를 올릴 상판을 단 차입니다.</p></div>
 </div>
 <div class="car" id="hama" data-name="HAMA">
-<div class="info"><div class="name">HAMA<span class="kind">오프로드</span></div><div class="chips"><span>3D 모델</span><span>휠베이스 560 mm</span><span>라이다</span><span>카메라</span></div><p>RoboRacer 차가 아닌, 더 큰 오프로드 차입니다. 아직 3D 모델만 있습니다.</p></div>
+<div class="info"><div class="name">HAMA<span class="kind">오프로드</span></div><div class="chips"><span>휠베이스 560 mm</span><span>라이다</span><span>카메라</span></div><p>RoboRacer 차가 아닌, 더 큰 오프로드 차입니다.</p></div>
 </div>
 <div class="car" id="f1" data-name="F1">
-<div class="info"><div class="name">F1<span class="kind">실제 크기</span></div><div class="chips"><span>3D 모델</span><span>휠베이스 3.4 m</span></div><p>렌더링 시험용으로 만든 실제 크기의 포뮬러 카입니다. 아직 3D 모델만 있습니다.</p></div>
+<div class="info"><div class="name">F1<span class="kind">실제 크기</span></div><div class="chips"><span>휠베이스 3.4 m</span></div><p>직접 디자인한 실제 크기의 포뮬러 카입니다.</p></div>
 </div>
 <div class="pick">
 <button type="button" aria-pressed="false"><i style="background-image:url(/assets/img/posts/simulator-cars/srx8-gte-r.jpg)"></i><b>SRX8 GTE-R</b></button>
@@ -88,14 +87,9 @@ article header .preview-img,article header .img-link{display:none}
 
 <script type="module" src="/assets/files/simulator-cars/viewer.js"></script>
 
-## 어디서 받나요
+## 파일은 하나, 시뮬레이터는 둘
 
-| 차 | 달리는 곳 | 파일 |
-|---|---|---|
-| SRX8 GTE-R | [UR-MuJoCo](https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8) | [srx8/assets](https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8/assets) (가벼운 메시) |
-| Slash carbon | [UR-Isaac](https://github.com/unicorn-racing/ur-isaac) | [chassis/carbon](https://github.com/unicorn-racing/ur-sim-assets/tree/main/car/chassis/carbon) (이전 메시) |
-| SRX8 GTE | [UR-Isaac](https://github.com/unicorn-racing/ur-isaac), 첫 판(UNICORN_5) | [UNICORN_5.usd](https://github.com/unicorn-racing/ur-sim-assets/tree/main/car/vehicles/UNICORN) |
-| Slash 4x4, Fiesta, HAMA, F1 | 아직 없음 | 아직 공개 전 |
+모든 차는 [UR-MuJoCo](https://github.com/unicorn-racing/ur-mujoco)와 [UR-Isaac](https://github.com/unicorn-racing/ur-isaac) 양쪽에서 달리도록 만듭니다. 차 파일은 [ur-sim-assets](https://github.com/unicorn-racing/ur-sim-assets) 한곳에 두고, 두 시뮬레이터가 같은 차를 거기서 읽습니다. 지금 차를 한 대씩 이 공통 형식으로 옮기고 있어서, 아직 모든 차가 양쪽에서 달리는 것은 아닙니다.
 
 ## 모델에 대하여
 
