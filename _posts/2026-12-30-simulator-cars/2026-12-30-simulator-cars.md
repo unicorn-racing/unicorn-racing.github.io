@@ -10,14 +10,26 @@ lang: ko
 lang_ref: simulator-cars
 ---
 
-지금까지 시뮬레이터용으로 모델링한 차 일곱 대입니다. 아래에서 차를 고르면 돌아가는 모습을 볼 수 있습니다.
+지금까지 시뮬레이터용으로 모델링한 차 일곱 대입니다. 아래에서 차를 고르고, 끌어서 돌려 보세요.
 
 <style>
 article header .preview-img,article header .img-link{display:none}
 .cs{background:#070910;border-radius:12px;overflow:hidden;color:#fff;margin:1rem 0}
 .cs .car{position:relative;border-bottom:1px solid #1b2233}
 .cs .car[hidden]{display:none}
-.cs video{display:block;width:100%;aspect-ratio:16/9;margin:0;border-radius:0;cursor:pointer}
+.cs .view{position:relative;aspect-ratio:16/9;background:#070910;overflow:hidden}
+.cs .view>img,.cs .view canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;display:block}
+.cs .view>img{object-fit:cover;transition:opacity .5s;pointer-events:none;z-index:1}
+.cs .view.ready>img{opacity:0}
+.cs .view canvas{cursor:grab;touch-action:pan-y;outline-offset:-3px}
+.cs .view canvas.drag{cursor:grabbing}
+.cs .tip,.cs .state{position:absolute;z-index:2;top:.7rem;font-size:.78rem;color:#c6d0e4;background:rgba(7,9,16,.55);padding:.15rem .55rem;border-radius:5px;pointer-events:none;transition:opacity .4s}
+.cs .tip{right:.9rem}
+.cs .state{left:.9rem}
+.cs .state:empty,.cs .view.ready .state,.cs .view.flat .tip,.cs .view.flat .zoom,.cs:not(.on) .tip,.cs:not(.on) .zoom{display:none}
+.cs.used .tip{opacity:0}
+.cs .zoom{position:absolute;z-index:2;right:.8rem;bottom:.8rem;display:flex;gap:.3rem}
+.cs .zoom button{width:2rem;height:2rem;border:0;border-radius:6px;background:rgba(38,44,60,.8);color:#fff;font-size:1.1rem;line-height:1}
 .cs .info{padding:.9rem 1.1rem 1rem;min-height:9.6rem}
 .cs .name{font-size:1.55rem;font-weight:900;font-style:italic;line-height:1.2}
 .cs .kind{color:#d6def0;font-size:.9rem;font-weight:600;margin-left:.6rem;font-style:normal}
@@ -37,32 +49,30 @@ article header .preview-img,article header .img-link{display:none}
 </style>
 
 <div class="cs">
-<div class="car" id="srx8-gte-r">
-<video src="/assets/img/posts/simulator-cars/srx8-gte-r.mp4" poster="/assets/img/posts/simulator-cars/srx8-gte-r.jpg" loop muted playsinline preload="none" aria-label="SRX8 GTE-R"></video>
+<div class="view" data-models="/assets/files/simulator-cars" data-posters="/assets/img/posts/simulator-cars" data-fail="3D 모델을 불러오지 못했습니다">
+<img src="/assets/img/posts/simulator-cars/srx8-gte-r.jpg" alt="SRX8 GTE-R" class="no-popup">
+<span class="state"></span><span class="tip">끌어서 돌리기</span>
+<div class="zoom"><button type="button" aria-label="확대">+</button><button type="button" aria-label="축소">−</button></div>
+</div>
+<div class="car" id="srx8-gte-r" data-name="SRX8 GTE-R">
 <div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span class="run">주행 가능: UR-MuJoCo</span><span>휠베이스 324 mm</span><span>2D 라이다</span><span>IMU</span></div><p>처음 시작할 때 쓰는 차입니다. <a href="https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8">UR-MuJoCo</a>에서 CPU와 GPU로 달립니다. 시뮬레이터에는 같은 차의 가벼운 메시가 들어 있습니다.</p></div>
 </div>
-<div class="car" id="slash-carbon">
-<video src="/assets/img/posts/simulator-cars/slash-carbon.mp4" poster="/assets/img/posts/simulator-cars/slash-carbon.jpg" loop muted playsinline preload="none" aria-label="SLASH CARBON"></video>
+<div class="car" id="slash-carbon" data-name="SLASH CARBON">
 <div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span class="run">주행 가능: UR-Isaac</span><span>카본 판</span><span>2D 라이다</span></div><p>Traxxas Slash를 카본 판 위에 다시 만든 차입니다. <a href="https://github.com/unicorn-racing/ur-isaac">UR-Isaac</a>에서 달리며, 그쪽에는 아직 이전 메시가 들어 있습니다.</p></div>
 </div>
-<div class="car" id="srx8-gte">
-<video src="/assets/img/posts/simulator-cars/srx8-gte.mp4" poster="/assets/img/posts/simulator-cars/srx8-gte.jpg" loop muted playsinline preload="none" aria-label="SRX8 GTE"></video>
+<div class="car" id="srx8-gte" data-name="SRX8 GTE">
 <div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D 모델</span><span>2D 라이다</span><span>Mid-360 3D 라이다</span></div><p>위에 3D 라이다를 얹은 SRX8입니다. 맨 처음 판인 UNICORN_5는 <a href="https://github.com/unicorn-racing/ur-isaac">UR-Isaac</a>에서 달리고, 새로 만든 이 모델은 아직 3D 모델만 있습니다.</p></div>
 </div>
-<div class="car" id="slash-4x4">
-<video src="/assets/img/posts/simulator-cars/slash-4x4.mp4" poster="/assets/img/posts/simulator-cars/slash-4x4.jpg" loop muted playsinline preload="none" aria-label="SLASH 4X4"></video>
+<div class="car" id="slash-4x4" data-name="SLASH 4X4">
 <div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D 모델</span><span>순정 섀시</span></div><p>순정 섀시를 그대로 쓰는 Traxxas Slash 4x4입니다. 아직 3D 모델만 있습니다.</p></div>
 </div>
-<div class="car" id="fiesta">
-<video src="/assets/img/posts/simulator-cars/fiesta.mp4" poster="/assets/img/posts/simulator-cars/fiesta.jpg" loop muted playsinline preload="none" aria-label="FIESTA"></video>
+<div class="car" id="fiesta" data-name="FIESTA">
 <div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D 모델</span><span>휠베이스 324 mm</span><span>상판</span></div><p>Traxxas Fiesta 랠리카에 컴퓨터와 센서를 올릴 상판을 단 차입니다. 아직 3D 모델만 있습니다.</p></div>
 </div>
-<div class="car" id="hama">
-<video src="/assets/img/posts/simulator-cars/hama.mp4" poster="/assets/img/posts/simulator-cars/hama.jpg" loop muted playsinline preload="none" aria-label="HAMA"></video>
+<div class="car" id="hama" data-name="HAMA">
 <div class="info"><div class="name">HAMA<span class="kind">오프로드</span></div><div class="chips"><span>3D 모델</span><span>휠베이스 560 mm</span><span>라이다</span><span>카메라</span></div><p>RoboRacer 차가 아닌, 더 큰 오프로드 차입니다. 아직 3D 모델만 있습니다.</p></div>
 </div>
-<div class="car" id="f1">
-<video src="/assets/img/posts/simulator-cars/f1.mp4" poster="/assets/img/posts/simulator-cars/f1.jpg" loop muted playsinline preload="none" aria-label="F1"></video>
+<div class="car" id="f1" data-name="F1">
 <div class="info"><div class="name">F1<span class="kind">실제 크기</span></div><div class="chips"><span>3D 모델</span><span>휠베이스 3.4 m</span></div><p>렌더링 시험용으로 만든 실제 크기의 포뮬러 카입니다. 아직 3D 모델만 있습니다.</p></div>
 </div>
 <div class="pick">
@@ -76,20 +86,7 @@ article header .preview-img,article header .img-link{display:none}
 </div>
 </div>
 
-<script>
-(function () {
-  var box = document.querySelector('.cs'), cars = [].slice.call(box.querySelectorAll('.car')), keys = [].slice.call(box.querySelectorAll('.pick button'));
-  function show(n, keep) {
-    cars.forEach(function (c, i) { var v = c.querySelector('video'); c.hidden = i !== n; if (i === n) { var p = v.play(); if (p) { p.catch(function () {}); } } else { v.pause(); } });
-    keys.forEach(function (k, i) { k.setAttribute('aria-pressed', i === n); });
-    if (keep) { history.replaceState(null, '', '#' + cars[n].id); }
-  }
-  function fromHash() { var n = cars.findIndex(function (c) { return '#' + c.id === location.hash; }); show(n < 0 ? 0 : n, false); if (n >= 0) { box.scrollIntoView({ block: 'center' }); } }
-  keys.forEach(function (k, i) { k.addEventListener('click', function () { show(i, true); }); });
-  cars.forEach(function (c) { var v = c.querySelector('video'); v.addEventListener('click', function () { if (v.paused) { v.play(); } else { v.pause(); } }); });
-  box.classList.add('on'); window.addEventListener('hashchange', fromHash); fromHash();
-})();
-</script>
+<script type="module" src="/assets/files/simulator-cars/viewer.js"></script>
 
 ## 어디서 받나요
 
@@ -100,9 +97,9 @@ article header .preview-img,article header .img-link{display:none}
 | SRX8 GTE | [UR-Isaac](https://github.com/unicorn-racing/ur-isaac), 첫 판(UNICORN_5) | [UNICORN_5.usd](https://github.com/unicorn-racing/ur-sim-assets/tree/main/car/vehicles/UNICORN) |
 | Slash 4x4, Fiesta, HAMA, F1 | 아직 없음 | 아직 공개 전 |
 
-## 그림에 대하여
+## 모델에 대하여
 
-- RoboRacer 차에 달린 흰 상자는 다른 차가 라이다로 알아볼 수 있게 하는 detection box입니다. 중심을 뒷바퀴 축에 맞췄습니다. 그림에만 더한 것이고, 차 파일에는 아직 없습니다.
+- RoboRacer 차에 달린 흰 상자는 다른 차가 라이다로 알아볼 수 있게 하는 detection box입니다. 중심을 뒷바퀴 축에 맞췄습니다. 이 화면에만 더한 것이고, 시뮬레이터의 차 파일에는 아직 없습니다.
 - 차끼리의 크기 비율은 실제와 다릅니다.
 - 실차 치수를 계속 재고 있습니다. 일부 부품은 사진으로 추정한 것이라 앞으로 바뀝니다.
 
