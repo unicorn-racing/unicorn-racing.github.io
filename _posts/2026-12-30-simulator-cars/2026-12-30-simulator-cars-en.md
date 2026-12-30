@@ -10,20 +10,31 @@ lang: en
 lang_ref: simulator-cars
 ---
 
-These are the seven cars we have modelled so far for our simulators. Pick one below to see it turn.
+These are the seven cars we have modelled so far for our simulators. Pick one below, then drag it to turn it.
 
 <style>
 article header .preview-img,article header .img-link{display:none}
 .cs{background:#070910;border-radius:12px;overflow:hidden;color:#fff;margin:1rem 0}
 .cs .car{position:relative;border-bottom:1px solid #1b2233}
 .cs .car[hidden]{display:none}
-.cs video{display:block;width:100%;aspect-ratio:16/9;margin:0;border-radius:0;cursor:pointer}
+.cs .view{position:relative;aspect-ratio:16/9;background:#070910;overflow:hidden}
+.cs .view>img,.cs .view canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;display:block}
+.cs .view>img{object-fit:cover;transition:opacity .5s;pointer-events:none;z-index:1}
+.cs .view.ready>img{opacity:0}
+.cs .view canvas{cursor:grab;touch-action:pan-y;outline-offset:-3px}
+.cs .view canvas.drag{cursor:grabbing}
+.cs .tip,.cs .state{position:absolute;z-index:2;top:.7rem;font-size:.78rem;color:#c6d0e4;background:rgba(7,9,16,.55);padding:.15rem .55rem;border-radius:5px;pointer-events:none;transition:opacity .4s}
+.cs .tip{right:.9rem}
+.cs .state{left:.9rem}
+.cs .state:empty,.cs .view.ready .state,.cs .view.flat .tip,.cs .view.flat .zoom,.cs:not(.on) .tip,.cs:not(.on) .zoom{display:none}
+.cs.used .tip{opacity:0}
+.cs .zoom{position:absolute;z-index:2;right:.8rem;bottom:.8rem;display:flex;gap:.3rem}
+.cs .zoom button{width:2rem;height:2rem;border:0;border-radius:6px;background:rgba(38,44,60,.8);color:#fff;font-size:1.1rem;line-height:1}
 .cs .info{padding:.9rem 1.1rem 1rem;min-height:9.6rem}
 .cs .name{font-size:1.55rem;font-weight:900;font-style:italic;line-height:1.2}
 .cs .kind{color:#d6def0;font-size:.9rem;font-weight:600;margin-left:.6rem;font-style:normal}
 .cs .chips{margin:.45rem 0 .5rem}
 .cs .chips span{display:inline-block;font-size:.78rem;padding:.12rem .55rem;margin:0 .3rem .3rem 0;border-radius:5px;background:#262c3c;color:#c6d0e4}
-.cs .chips .run{background:#2862eb;color:#fff;font-weight:700}
 .cs .info p{margin:0;font-size:.95rem;color:#c6d0e4}
 .cs .info a{color:#8ab4ff !important}
 .cs .pick{display:none;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px}
@@ -37,33 +48,31 @@ article header .preview-img,article header .img-link{display:none}
 </style>
 
 <div class="cs">
-<div class="car" id="srx8-gte-r">
-<video src="/assets/img/posts/simulator-cars/srx8-gte-r.mp4" poster="/assets/img/posts/simulator-cars/srx8-gte-r.jpg" loop muted playsinline preload="none" aria-label="SRX8 GTE-R"></video>
-<div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span class="run">drives in UR-MuJoCo</span><span>324 mm wheelbase</span><span>2D LiDAR</span><span>IMU</span></div><p>The car to start with. It drives in <a href="https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8">UR-MuJoCo</a> on a CPU or a GPU, with a lighter mesh of the same car.</p></div>
+<div class="view" data-models="/assets/files/simulator-cars" data-posters="/assets/img/posts/simulator-cars" data-fail="The 3D model did not load">
+<img src="/assets/img/posts/simulator-cars/srx8-gte-r.jpg" alt="SRX8 GTE-R" class="no-popup">
+<span class="state"></span><span class="tip">drag to turn</span>
+<div class="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>
 </div>
-<div class="car" id="slash-carbon">
-<video src="/assets/img/posts/simulator-cars/slash-carbon.mp4" poster="/assets/img/posts/simulator-cars/slash-carbon.jpg" loop muted playsinline preload="none" aria-label="SLASH CARBON"></video>
-<div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span class="run">drives in UR-Isaac</span><span>carbon plate</span><span>2D LiDAR</span></div><p>A Traxxas Slash rebuilt on a carbon plate. It drives in <a href="https://github.com/unicorn-racing/ur-isaac">UR-Isaac</a>, which still uses an earlier mesh of this car.</p></div>
+<div class="car" id="srx8-gte-r" data-name="SRX8 GTE-R">
+<div class="info"><div class="name">SRX8 GTE-R<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>324 mm wheelbase</span><span>2D LiDAR</span><span>IMU</span></div><p>A Serpent SRX8 GTE-R chassis with a computer, a 2D LiDAR and an IMU. The car to start with.</p></div>
 </div>
-<div class="car" id="srx8-gte">
-<video src="/assets/img/posts/simulator-cars/srx8-gte.mp4" poster="/assets/img/posts/simulator-cars/srx8-gte.jpg" loop muted playsinline preload="none" aria-label="SRX8 GTE"></video>
-<div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D model</span><span>2D LiDAR</span><span>Mid-360 3D LiDAR</span></div><p>The SRX8 with a 3D LiDAR on top. Its very first version, UNICORN_5, drives in <a href="https://github.com/unicorn-racing/ur-isaac">UR-Isaac</a>; this newer model is a 3D model for now.</p></div>
+<div class="car" id="slash-carbon" data-name="SLASH CARBON">
+<div class="info"><div class="name">SLASH CARBON<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>carbon plate</span><span>2D LiDAR</span></div><p>A Traxxas Slash rebuilt on a carbon plate.</p></div>
 </div>
-<div class="car" id="slash-4x4">
-<video src="/assets/img/posts/simulator-cars/slash-4x4.mp4" poster="/assets/img/posts/simulator-cars/slash-4x4.jpg" loop muted playsinline preload="none" aria-label="SLASH 4X4"></video>
-<div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D model</span><span>stock chassis</span></div><p>The Traxxas Slash 4x4 on its stock chassis. A 3D model for now.</p></div>
+<div class="car" id="srx8-gte" data-name="SRX8 GTE">
+<div class="info"><div class="name">SRX8 GTE<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>2D LiDAR</span><span>Mid-360 3D LiDAR</span></div><p>The SRX8 with a 3D LiDAR on top.</p></div>
 </div>
-<div class="car" id="fiesta">
-<video src="/assets/img/posts/simulator-cars/fiesta.mp4" poster="/assets/img/posts/simulator-cars/fiesta.jpg" loop muted playsinline preload="none" aria-label="FIESTA"></video>
-<div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>3D model</span><span>324 mm wheelbase</span><span>top plate</span></div><p>The Traxxas Fiesta rally car with a plate on top for the computer and sensors. A 3D model for now.</p></div>
+<div class="car" id="slash-4x4" data-name="SLASH 4X4">
+<div class="info"><div class="name">SLASH 4X4<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>stock chassis</span></div><p>The Traxxas Slash 4x4 on its stock chassis.</p></div>
 </div>
-<div class="car" id="hama">
-<video src="/assets/img/posts/simulator-cars/hama.mp4" poster="/assets/img/posts/simulator-cars/hama.jpg" loop muted playsinline preload="none" aria-label="HAMA"></video>
-<div class="info"><div class="name">HAMA<span class="kind">Off-road</span></div><div class="chips"><span>3D model</span><span>560 mm wheelbase</span><span>LiDAR</span><span>camera</span></div><p>A larger off-road car, not a RoboRacer car. A 3D model for now.</p></div>
+<div class="car" id="fiesta" data-name="FIESTA">
+<div class="info"><div class="name">FIESTA<span class="kind">RoboRacer 1/10</span></div><div class="chips"><span>324 mm wheelbase</span><span>top plate</span></div><p>The Traxxas Fiesta rally car with a plate on top for the computer and sensors.</p></div>
 </div>
-<div class="car" id="f1">
-<video src="/assets/img/posts/simulator-cars/f1.mp4" poster="/assets/img/posts/simulator-cars/f1.jpg" loop muted playsinline preload="none" aria-label="F1"></video>
-<div class="info"><div class="name">F1<span class="kind">Full size</span></div><div class="chips"><span>3D model</span><span>3.4 m wheelbase</span></div><p>A full-size formula car, made for rendering tests. A 3D model for now.</p></div>
+<div class="car" id="hama" data-name="HAMA">
+<div class="info"><div class="name">HAMA<span class="kind">Off-road</span></div><div class="chips"><span>560 mm wheelbase</span><span>LiDAR</span><span>camera</span></div><p>A larger off-road car, not a RoboRacer car.</p></div>
+</div>
+<div class="car" id="f1" data-name="F1">
+<div class="info"><div class="name">F1<span class="kind">Full size</span></div><div class="chips"><span>3.4 m wheelbase</span></div><p>A full-size formula car of our own design.</p></div>
 </div>
 <div class="pick">
 <button type="button" aria-pressed="false"><i style="background-image:url(/assets/img/posts/simulator-cars/srx8-gte-r.jpg)"></i><b>SRX8 GTE-R</b></button>
@@ -76,33 +85,15 @@ article header .preview-img,article header .img-link{display:none}
 </div>
 </div>
 
-<script>
-(function () {
-  var box = document.querySelector('.cs'), cars = [].slice.call(box.querySelectorAll('.car')), keys = [].slice.call(box.querySelectorAll('.pick button'));
-  function show(n, keep) {
-    cars.forEach(function (c, i) { var v = c.querySelector('video'); c.hidden = i !== n; if (i === n) { var p = v.play(); if (p) { p.catch(function () {}); } } else { v.pause(); } });
-    keys.forEach(function (k, i) { k.setAttribute('aria-pressed', i === n); });
-    if (keep) { history.replaceState(null, '', '#' + cars[n].id); }
-  }
-  function fromHash() { var n = cars.findIndex(function (c) { return '#' + c.id === location.hash; }); show(n < 0 ? 0 : n, false); if (n >= 0) { box.scrollIntoView({ block: 'center' }); } }
-  keys.forEach(function (k, i) { k.addEventListener('click', function () { show(i, true); }); });
-  cars.forEach(function (c) { var v = c.querySelector('video'); v.addEventListener('click', function () { if (v.paused) { v.play(); } else { v.pause(); } }); });
-  box.classList.add('on'); window.addEventListener('hashchange', fromHash); fromHash();
-})();
-</script>
+<script type="module" src="/assets/files/simulator-cars/viewer.js"></script>
 
-## Where to get them
+## One set of files, two simulators
 
-| Car | Drives in | Files |
-|---|---|---|
-| SRX8 GTE-R | [UR-MuJoCo](https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8) | [srx8/assets](https://github.com/unicorn-racing/ur-mujoco/tree/main/srx8/assets) (lighter mesh) |
-| Slash carbon | [UR-Isaac](https://github.com/unicorn-racing/ur-isaac) | [chassis/carbon](https://github.com/unicorn-racing/ur-sim-assets/tree/main/car/chassis/carbon) (earlier mesh) |
-| SRX8 GTE | [UR-Isaac](https://github.com/unicorn-racing/ur-isaac), first version (UNICORN_5) | [UNICORN_5.usd](https://github.com/unicorn-racing/ur-sim-assets/tree/main/car/vehicles/UNICORN) |
-| Slash 4x4, Fiesta, HAMA, F1 | not yet | not published yet |
+The cars are made to drive in both [UR-MuJoCo](https://github.com/unicorn-racing/ur-mujoco) and [UR-Isaac](https://github.com/unicorn-racing/ur-isaac). [ur-sim-assets](https://github.com/unicorn-racing/ur-sim-assets) is the one place for the car files, and both simulators load the same car from there. We are moving the cars into this shared format one by one, so not every car drives in both yet.
 
-## About the pictures
+## About the models
 
-- The white box on the RoboRacer cars is the detection box, which lets other cars see them with a LiDAR. It is centred over the rear axle. We added it for these pictures; the car files do not contain it yet.
+- The white box on the RoboRacer cars is the detection box, which lets other cars see them with a LiDAR. It is centred over the rear axle. We added it for this page; the simulator's car files do not contain it yet.
 - The cars are not shown to the same scale.
 - We are still measuring the real cars. Some parts are estimated from photos and will change.
 
